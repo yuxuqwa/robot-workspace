@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/lyenbot_sdk_server.dir/src/main.cpp.o -o lyenbot_sdk_server  -Wl,-rpath,/home/lyenbot-003/.local/lyenbot_deps/lib liblyenbot_sdk_core.a -lyaml-cpp liblyenbot_sdk_idl.a /home/lyenbot-003/.local/lyenbot_deps/lib/libddscxx.so.0.11.0 /home/lyenbot-003/.local/lyenbot_deps/lib/libddsc.so.0.11.0 

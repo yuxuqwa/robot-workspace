@@ -1,0 +1,78 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/mdp/curriculums.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/mdp/curriculums.py b/source/tasks/locomotion/mdp/curriculums.py
+index ac3b2d5..fdb682b 100644
+--- a/source/tasks/locomotion/mdp/curriculums.py
++++ b/source/tasks/locomotion/mdp/curriculums.py
+@@ -34,6 +34,13 @@ def lin_vel_cmd_levels(
+                 limit_ranges.lin_vel_y[1],
+             ).tolist()
+ 
++            delta_command = torch.tensor([-0.03, 0.03], device=env.device)
++            ranges.ang_vel_z = torch.clamp(
++                torch.tensor(ranges.ang_vel_z, device=env.device) + delta_command,
++                limit_ranges.ang_vel_z[0],
++                limit_ranges.ang_vel_z[1],
++            ).tolist()
++
+     return torch.tensor(ranges.lin_vel_x[1], device=env.device)
+ 
+ 
+@@ -50,8 +57,8 @@ def ang_vel_cmd_levels(
+     reward = torch.mean(env.reward_manager._episode_sums[reward_term_name][env_ids]) / env.max_episode_length_s
+ 
+     if env.common_step_counter % env.max_episode_length == 0:
+-        if reward > reward_term.weight * 0.75:
+-            delta_command = torch.tensor([-0.1, 0.1], device=env.device)
++        if reward > reward_term.weight * 0.65:
++            delta_command = torch.tensor([-0.05, 0.05], device=env.device)
+             ranges.ang_vel_z = torch.clamp(
+                 torch.tensor(ranges.ang_vel_z, device=env.device) + delta_command,
+                 limit_ranges.ang_vel_z[0],
+diff --git a/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py b/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+index f27eb9e..d027987 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+@@ -18,10 +18,10 @@ class CommandsCfg:
+         heading_command=False,
+         debug_vis=False,
+         ranges=mdp.UniformLevelVelocityCommandCfg.Ranges(
+-            lin_vel_x=(-0.4, 0.4), lin_vel_y=(-0.3, 0.3), ang_vel_z=(-0.4, 0.4)
++            lin_vel_x=(-0.2, 0.2), lin_vel_y=(-0.1, 0.1), ang_vel_z=(-0.2, 0.2)
+         ),
+         limit_ranges=mdp.UniformLevelVelocityCommandCfg.Ranges(
+-            lin_vel_x=(-0.8, 1.0), lin_vel_y=(-0.8, 0.8), ang_vel_z=(-0.4, 0.4)
++            lin_vel_x=(-0.75, 0.75), lin_vel_y=(-0.4, 0.4), ang_vel_z=(-0.4, 0.4)
+         ),
+         gait_period=common.GAIT_PERIOD,
+         gait_offset=common.GAIT_OFFSET,
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index 426c845..7353ba6 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -53,7 +53,7 @@ class RobotEnvCfg(ManagerBasedRLEnvCfg):
+                 self.scene.terrain.terrain_generator.curriculum = False
+ 
+         ##
+-        self.curriculum.ang_vel_cmd_levels = None
++        # self.curriculum.ang_vel_cmd_levels = None
+         self.curriculum.action_rate_levels.params["max_weight"] = self.rewards.action_rate.weight
+ 
+ 

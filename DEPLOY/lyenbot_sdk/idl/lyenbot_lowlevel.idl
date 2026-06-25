@@ -1,0 +1,64 @@
+module lyenbot_sdk {
+  module msg {
+    module dds_ {
+      @topic
+      struct MotorCmd_ {
+        uint8 mode;
+        float q;
+        float dq;
+        float tau;
+        float kp;
+        float kd;
+        uint32 reserve[3];
+      };
+
+      @topic
+      struct MotorState_ {
+        uint8 mode;
+        float q;
+        float dq;
+        float ddq;
+        float tau_est;
+        float q_raw;
+        float dq_raw;
+        float ddq_raw;
+        int16 temperature[2];
+        uint32 sensor[2];
+        float vol;
+        uint32 motorstate;
+        uint32 reserve[4];
+      };
+
+      @topic
+      struct IMUState_ {
+        float quaternion[4];
+        float gyroscope[3];
+        float accelerometer[3];
+        float rpy[3];
+        int16 temperature;
+      };
+
+      @topic
+      struct LowCmd_ {
+        uint8 mode_pr;
+        uint8 mode_machine;
+        MotorCmd_ motor_cmd[35];
+        uint32 reserve[4];
+        uint32 crc;
+      };
+
+      @topic
+      struct LowState_ {
+        uint32 version[2];
+        uint8 mode_pr;
+        uint8 mode_machine;
+        uint32 tick;
+        IMUState_ imu_state;
+        MotorState_ motor_state[35];
+        uint8 wireless_remote[40];
+        uint32 reserve[4];
+        uint32 crc;
+      };
+    };
+  };
+};

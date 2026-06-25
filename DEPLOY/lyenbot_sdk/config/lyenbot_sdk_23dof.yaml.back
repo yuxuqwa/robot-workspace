@@ -1,0 +1,347 @@
+# Motor SDK configuration
+# 参考格式：与参考文件/lyenbot参考/lyenbot_sdk/config/Motor_config.yaml 对齐
+
+can_buses:
+  # - name: can0
+  #   bitrate: 1000000
+  # # 扩展字段（可选，不在参考文件中）
+  #   enabled: true              # 是否启用总线，默认 true
+  #   auto_setup: false          # 是否自动执行 ip link set 命令，默认 true（调试时可设为 false）
+  #   txqueuelen: 2000           # 发送队列长度，默认 2000
+  #   restart_ms: 100            # 重启延迟（毫秒），默认 100
+  #   sndbuf_bytes: 0            # 发送缓冲区大小（字节），默认 0（使用系统默认值）
+  #   rcvbuf_bytes: 0            # 接收缓冲区大小（字节），默认 0（使用系统默认值）
+  # - name: can1
+  #   bitrate: 1000000
+  #   enabled: true
+  #   auto_setup: false
+  #   txqueuelen: 2000
+  #   restart_ms: 100
+  #   sndbuf_bytes: 0
+  #   rcvbuf_bytes: 0
+  - name: can1
+    bitrate: 1000000
+    enabled: true
+    auto_setup: false
+    txqueuelen: 2000
+    restart_ms: 100
+    sndbuf_bytes: 0
+    rcvbuf_bytes: 0
+  - name: can3
+    bitrate: 1000000
+    enabled: true
+    auto_setup: false
+    txqueuelen: 2000
+    restart_ms: 100
+    sndbuf_bytes: 0
+    rcvbuf_bytes: 0
+
+motors:
+  # 右腿 (Right Leg) - 根据CAN通讯协议和关节角度限制
+  - slot_index: 6
+    joint_name: right_hip_pitch_joint
+    bus: can1
+    can_id: 0x01
+    limits: { q_min: -2.60, q_max: 2.60, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 7
+    joint_name: right_hip_roll_joint
+    bus: can1
+    can_id: 0x02
+    limits: { q_min: -2.23, q_max: 0.269, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 8
+    joint_name: right_hip_yaw_joint
+    bus: can1
+    can_id: 0x03
+    limits: { q_min: -2.56, q_max: 2.56, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 9
+    joint_name: right_knee_pitch_joint
+    bus: can1
+    can_id: 0x04
+    limits: { q_min: -2.40, q_max: -0.087267, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 10
+    joint_name: right_ankle_pitch_joint
+    bus: can1
+    can_id: 0x05
+    limits: { q_min: -0.87, q_max: 1.13, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 11
+    joint_name: right_ankle_roll_joint
+    bus: can1
+    can_id: 0x06
+    limits: { q_min: -1.13, q_max: 0.87, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+
+  # 左腿 (Left Leg) - 根据CAN通讯协议和关节角度限制
+  - slot_index: 0
+    joint_name: left_hip_pitch_joint
+    bus: can3
+    can_id: 0x21
+    limits: { q_min: -2.60 ,q_max: 2.60, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 1
+    joint_name: left_hip_roll_joint
+    bus: can3
+    can_id: 0x22
+    limits: { q_min: -0.29, q_max: 2.25, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 2
+    joint_name: left_hip_yaw_joint
+    bus: can3
+    can_id: 0x23
+    limits: { q_min: -2.56, q_max: 2.56, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 3
+    joint_name: left_knee_pitch_joint
+    bus: can3
+    can_id: 0x24
+    limits: { q_min: 0.087267, q_max: 2.40 , dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 4
+    joint_name: left_ankle_pitch_joint
+    bus: can3
+    can_id: 0x25
+    limits: { q_min: -1.13, q_max: 0.87, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  - slot_index: 5
+    joint_name: left_ankle_roll_joint
+    bus: can3
+    can_id: 0x26
+    limits: { q_min: -0.87, q_max: 1.13, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+
+  # 左臂 (Left Arm) - 根据CAN通讯协议和关节角度限制
+  # - slot_index: 13
+  #   joint_name: left_shoulder_pitch_joint
+  #   bus: can1
+  #   can_id: 0x81
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 14
+  #   joint_name: left_shoulder_roll_joint
+  #   bus: can1
+  #   can_id: 0x82
+  #   limits: { q_min: 0.0, q_max: 2.356, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 15
+  #   joint_name: left_elbow_yaw_joint
+  #   bus: can1
+  #   can_id: 0x83
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 16
+  #   joint_name: left_elbow_pitch_joint
+  #   bus: can1
+  #   can_id: 0x84
+  #   limits: { q_min: -1.571, q_max: 0.785, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 17
+  #   joint_name: left_elbow_roll_joint
+  #   bus: can1
+  #   can_id: 0x85
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+
+
+  # 右臂 (Right Arm) - 根据CAN通讯协议和关节角度限制
+  # - slot_index: 18
+  #   joint_name: right_shoulder_pitch_joint
+  #   bus: can0
+  #   can_id: 0x61
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 19
+  #   joint_name: right_shoulder_roll_joint
+  #   bus: can0
+  #   can_id: 0x62
+  #   limits: { q_min: 0.0, q_max: 2.356, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 20
+  #   joint_name: right_elbow_yaw_joint
+  #   bus: can0
+  #   can_id: 0x63
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 21
+  #   joint_name: right_elbow_pitch_joint
+  #   bus: can0
+  #   can_id: 0x64
+  #   limits: { q_min: -1.571, q_max: 0.785, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+  # - slot_index: 22
+  #   joint_name: right_elbow_roll_joint
+  #   bus: can0
+  #   can_id: 0x65
+  #   limits: { q_min: -2.618, q_max: 2.618, dq_max: 30.0, tau_max: 60.0 }
+  #   verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+  #   startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+
+
+  #  躯干 (Torso) - 根据CAN通讯协议和关节角度限制
+  - slot_index: 12
+    joint_name: waist_yaw_joint
+    bus: can1
+    can_id: 0x44
+    limits: { q_min: -2.56, q_max: 2.56, dq_max: 30.0, tau_max: 60.0 }
+    verify: { check: false, device_model: 0x0000, serial: 0x00000000, uid: 0x00000000, hw_version: 0x00000000, sw_version: 0x00000000, motor_model: 0x0000, bootloader_version: 0x00000000 }
+    startup_check: { check: false, start_position: 0.0, start_angle_error_tolerance: 0.0872665, absolute_position_error_tolerance: 0.0349066 }
+
+
+motor_output_map:
+  - slot: 0
+    scale: -1.0
+    offset: 0.0
+  - slot: 1
+    scale: 1.0
+    offset: 0.0
+  - slot: 2
+    scale: -1.0
+    offset: 0.0
+  - slot: 3
+    scale: 1.0
+    offset: 0.0
+  - slot: 4
+    scale: -1.0
+    offset: 0.0
+  - slot: 5
+    scale: -1.0
+    offset: 0.0
+  - slot: 6
+    scale: 1.0
+    offset: 0.0
+  - slot: 7
+    scale: 1.0
+    offset: 0.0
+  - slot: 8
+    scale: -1.0
+    offset: 0.0
+  - slot: 9
+    scale: -1.0
+    offset: 0.0
+  - slot: 10
+    scale: -1.0
+    offset: 0.0
+  - slot: 11
+    scale: -1.0
+    offset: 0.0
+  - slot: 12
+    scale: 1.0
+    offset: 0.0
+  - slot: 13
+    scale: 1.0
+    offset: 0.0
+  - slot: 14
+    scale: 1.0
+    offset: 0.0
+  - slot: 15
+    scale: 1.0
+    offset: 0.0
+  - slot: 16
+    scale: 1.0
+    offset: 0.0
+  - slot: 17
+    scale: 1.0
+    offset: 0.0
+  - slot: 18
+    scale: 1.0
+    offset: 0.0
+  - slot: 19
+    scale: 1.0
+    offset: 0.0
+  - slot: 20
+    scale: 1.0
+    offset: 0.0
+  - slot: 21
+    scale: 1.0
+    offset: 0.0
+  - slot: 22
+    scale: 1.0
+    offset: 0.0
+  - slot: 23
+    scale: 1.0
+    offset: 0.0
+  - slot: 24
+    scale: 1.0
+    offset: 0.0
+  - slot: 25
+    scale: 1.0
+    offset: 0.0
+  - slot: 26
+    scale: 1.0
+    offset: 0.0
+  - slot: 27
+    scale: 1.0
+    offset: 0.0
+  - slot: 28
+    scale: 1.0
+    offset: 0.0
+  - slot: 29
+    scale: 1.0
+    offset: 0.0
+  - slot: 30
+    scale: 1.0
+    offset: 0.0
+  - slot: 31
+    scale: 1.0
+    offset: 0.0
+  - slot: 32
+    scale: 1.0
+    offset: 0.0
+  - slot: 33
+    scale: 1.0
+    offset: 0.0
+  - slot: 34
+    scale: 1.0
+    offset: 0.0
+
+dds:
+  domain_id: 0
+  interface: lo
+  robot: lyenbot_leg
+  robot_id: 7
+  cmd_topic: rt/lowcmd
+  state_topic: rt/lowstate
+  use_crc32: false
+
+safety:
+  cmd_timeout_ms: 30
+  state_timeout_ms: 20
+  control_hz: 200
+  aux_data_sync_ticks: 20
+  round_delay_us: 2000
+  enable_aux: true
+
+imu:
+  enabled: true
+  serial_port: /dev/ttyUSB0
+  baud_rate: 921600
+
+joystick:
+  use_joystick: 1                   # Simulate Unitree WirelessController using a gamepad
+  joystick_type: xbox                # support "xbox" and "switch" gamepad layout
+  joystick_device: /dev/input/js0
+  joystick_bits: 16                  # Some game controllers may only have 8-bit accuracy

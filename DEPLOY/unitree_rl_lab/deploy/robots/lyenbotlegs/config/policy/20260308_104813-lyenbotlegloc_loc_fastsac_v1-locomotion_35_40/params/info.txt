@@ -1,0 +1,21 @@
+模型训练参数：
+
+period: 0.6
+feet_clearance: 0.05
+
+default_joint_pos:
+	[-0.1, -0.1,   # hip_pitch
+	0.0,           # waist_yaw
+	0.05,  0.05,   # hip_rool (设置错误本应为 （0.05,  -0.05) 仅为测试参考
+	0.0, 0.0,      # hip_yaw
+	0.3, 0.3,      # knee_pitch
+	-0.2, -0.2,    # ankle_pitch
+	0.0, 0.0]      # ankle_roll
+
+URDF:
+
+ankle_pitch:  effort="35", stiffness= 40, damping= 2,
+ankle_roll:  effort="35", stiffness= 40, damping= 2,
+
+
+

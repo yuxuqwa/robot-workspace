@@ -1,0 +1,58 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	scripts/rsl_rl/play_vae.py
+	scripts/rsl_rl/train_vae.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+index b77924b..dd08aba 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+@@ -24,6 +24,7 @@ class RewardsCfg:
+     # -- base
+     base_linear_velocity = RewTerm(func=mdp.lin_vel_z_l2, weight=-2.0 * 1.2)
+     base_angular_velocity = RewTerm(func=mdp.ang_vel_xy_l2, weight=-0.05 * 3)
++    base_ang_vel_z = RewTerm(func=mdp.ang_vel_z_l2, weight=-0.05)
+     joint_vel = RewTerm(func=mdp.joint_vel_l2, weight=-0.001 * 1.2)
+     joint_acc = RewTerm(func=mdp.joint_acc_l2, weight=-5e-7)
+     action_rate = RewTerm(func=mdp.action_rate_l2, weight=-0.05)
+@@ -83,7 +84,7 @@ class RewardsCfg:
+     # -- gait
+     joint_pitch_sign = RewTerm(
+         func=mdp.HipSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_hip_pitch_joint"]),
+@@ -105,7 +106,7 @@ class RewardsCfg:
+     )
+     feet_pos_sign = RewTerm(
+         func=mdp.FeetPosSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),
+@@ -113,7 +114,7 @@ class RewardsCfg:
+     )
+     feet_height_sign = RewTerm(
+         func=mdp.FeetHeightSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),

@@ -1,0 +1,76 @@
+joint_ids_map: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+step_dt: 0.02
+stiffness: [80.0, 80.0, 80.0, 60.0, 21.0, 21.0, 80.0, 80.0, 80.0, 60.0, 21.0, 21.0,
+  60.0]
+damping: [4.0, 4.0, 4.0, 3.0, 2.65, 2.65, 4.0, 4.0, 4.0, 3.0, 2.65, 2.65, 3.0]
+
+# stiffness: [80.0, 80.0, 80.0, 60.0, 40.0, 40.0, 80.0, 80.0, 80.0, 60.0, 40.0, 40.0,
+#   60.0]
+# damping: [4.0, 4.0, 4.0, 3.0, 2.0, 2.0, 4.0, 4.0, 4.0, 3.0, 2.0, 2.0, 3.0]
+
+default_joint_pos: [-0.1, 0.05, 0.0, 0.3, -0.2, 0.0, -0.1, 0.05, 0.0, 0.3, -0.2, 0.0,
+  0.0]
+commands:
+  base_velocity:
+    ranges:
+      lin_vel_x: [-0.5,0.5]
+      lin_vel_y: [-0.2, 0.2]
+      ang_vel_z: [-1, 1]
+  holosoma_phase_command:
+    period: 0.6
+    phase_offset: [0.0, -3.1415926]
+    stand_phase: 3.1415926
+
+actions:
+  JointPositionAction:
+    scale: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25,
+      0.25]
+    clip: null
+    offset: [-0.1, 0.05, 0.0, 0.3, -0.2, 0.0, -0.1, 0.05, 0.0, 0.3, -0.2, 0.0, 0.0]
+    joint_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    joint_names: [left_hip_pitch_joint, left_hip_roll_joint, left_hip_yaw_joint, left_knee_pitch_joint,
+      left_ankle_pitch_joint, left_ankle_roll_joint, right_hip_pitch_joint, right_hip_roll_joint,
+      right_hip_yaw_joint, right_knee_pitch_joint, right_ankle_pitch_joint, right_ankle_roll_joint,
+      waist_yaw_joint]
+observations:
+  base_ang_vel:
+    scale: [0.25, 0.25, 0.25]
+    history_length: 5
+    params: {}
+    clip: null
+  projected_gravity:
+    scale: [1.0, 1.0, 1.0]
+    history_length: 5
+    params: {}
+    clip: null
+  command_lin_vel:
+    scale: [1.0, 1.0]
+    history_length: 5
+    params: {}
+    clip: null
+  command_ang_vel:
+    scale: [1.0]
+    history_length: 5
+    params: {}
+    clip: null
+  joint_pos_rel:
+    scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    history_length: 5
+    params: {}
+    clip: null
+  joint_vel_rel:
+    scale: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05,
+      0.05]
+    history_length: 5
+    params: {}
+    clip: null
+  last_action:
+    scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    history_length: 5
+    params: {}
+    clip: null
+  holosoma_phase_commands:
+    scale: [1.0, 1.0, 1.0, 1.0]
+    history_length: 5
+    params: {}
+    clip: null

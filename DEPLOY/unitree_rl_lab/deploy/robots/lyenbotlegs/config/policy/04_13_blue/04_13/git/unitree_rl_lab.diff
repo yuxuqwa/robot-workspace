@@ -1,0 +1,497 @@
+--- git status ---
+On branch v20260204
+Your branch is up to date with 'origin/v20260204'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	scripts/gait.py
+	scripts/phas_gait.py
+	source/unitree_rl_lab/unitree_rl_lab/assets/robots/.ipynb_checkpoints/
+	source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3_92KPKD_sh.py
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/.ipynb_checkpoints/
+	test/
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py b/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+index 04bf58a..85c3aed 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+@@ -1,140 +1,277 @@
+-
+ from dataclasses import MISSING
+ 
++
++
+ import isaaclab.sim as sim_utils
++
+ from isaaclab.actuators import ImplicitActuatorCfg
++
+ from isaaclab.assets.articulation import ArticulationCfg
++
+ from isaaclab.utils import configclass
+ 
++
++
+ from . import unitree
+ 
++
++
+ LYENBOT_CFG = unitree.UnitreeArticulationCfg(
++
+     spawn=sim_utils.UsdFileCfg(
++
+         usd_path=f"{unitree.UNITREE_MODEL_DIR}/lyenbot/lyenbotlegs-A_E12-260319_collision/lyenbotlegs-A_E12-260319_collision.usd",
++
+         activate_contact_sensors=True,
++
+         rigid_props=sim_utils.RigidBodyPropertiesCfg(
++
+             disable_gravity=False,
++
+             retain_accelerations=False,
++
+             linear_damping=0.0,
++
+             angular_damping=0.0,
++
+             max_linear_velocity=1000.0,
++
+             max_angular_velocity=1000.0,
++
+             max_depenetration_velocity=1.0,
++
+         ),
++
+         articulation_props=sim_utils.ArticulationRootPropertiesCfg(
++
+             enabled_self_collisions=True,
++
+             solver_position_iteration_count=8,
++
+             solver_velocity_iteration_count=4,
++
+         ),
++
+     ),
++
+     init_state=ArticulationCfg.InitialStateCfg(
++
+         pos=(0.0, 0.0, 0.90),
++
+         joint_pos={
++
+             ".*_hip_pitch_joint": -0.162680918,
++
+             "left_hip_roll_joint": -0.002791715,
++
+             "right_hip_roll_joint": 0.002791715,
++
+             "left_hip_yaw_joint":  -0.035062677,
++
+             "right_hip_yaw_joint":  0.035062677,
++
+             ".*_knee_pitch_joint": 0.3,
++
+             ".*_ankle_pitch_joint": -0.141109927,
++
+         },
++
+         joint_vel={".*": 0.0},
++
+     ),
++
+     actuators={
++
+         "N7520-14.3": ImplicitActuatorCfg(
++
+             joint_names_expr=[".*_hip_pitch_joint", ".*_hip_yaw_joint", "waist_yaw_joint"],  # 5
++
+             effort_limit_sim={
++
+                 ".*_hip_pitch_joint": 140,
++
+                 ".*_hip_yaw_joint": 80,
++
+                 "waist_yaw_joint": 80
++
+             },
++
+             velocity_limit_sim={
++
+                 ".*_hip_pitch_joint": 12.04,
++
+                 ".*_hip_yaw_joint": 17.79,
++
+                 "waist_yaw_joint": 17.79,
++
+             },
++
+             stiffness={
+-                ".*_hip_pitch_joint": 95,  #
+-                ".*_hip_yaw_joint": 70,  #
++
++                ".*_hip_pitch_joint": 86,  #
++
++                ".*_hip_yaw_joint": 51.6,  #
++
+                 "waist_yaw_joint": 80,  #
++
+             },
++
+             damping={
+-                ".*_hip_pitch_joint": 3,
+-                ".*_hip_yaw_joint": 3,
+-                "waist_yaw_joint": 3
++
++                ".*_hip_pitch_joint": 3.9,
++
++                ".*_hip_yaw_joint": 4.7,
++
++                "waist_yaw_joint": 7.5
++
+             },
++
+             friction=0.05,
++
+             armature=0.010177520,
++
+         ),
++
+         "N7520-22.5": ImplicitActuatorCfg(
++
+             joint_names_expr=[".*_hip_roll_joint", ".*_knee_pitch_joint"],  # 4
++
+             effort_limit_sim={
++
+                 ".*_hip_roll_joint": 80,
++
+                 ".*_knee_pitch_joint": 140
++
+             },
++
+             velocity_limit_sim={
++
+                 ".*_hip_roll_joint": 17.79,
++
+                 ".*_knee_pitch_joint": 12.04
++
+             },
++
+             stiffness={
+-                ".*_hip_roll_joint": 80,  #
+-                ".*_knee_pitch_joint": 75,  #
++
++                ".*_hip_roll_joint": 68.8,  #
++
++                ".*_knee_pitch_joint": 61.9,  #
++
+             },
++
+             damping={
+-                ".*_hip_roll_joint": 3,
+-                ".*_knee_pitch_joint": 3
++
++                ".*_hip_roll_joint": 6.5,
++
++                ".*_knee_pitch_joint": 4.7
++
+             },
++
+             friction=0.05,
++
+             armature=0.025101925,
++
+         ),
++
+         "N5020-16-parallel": ImplicitActuatorCfg(
++
+             joint_names_expr=[".*ankle.*"],  # 4
++
+             effort_limit_sim={
++
+                 ".*ankle_pitch.*": 48,
++
+                 ".*ankle_roll.*": 48
++
+             },
++
+             velocity_limit_sim=16.22,
+-            stiffness= 27, # 28.501246196,
+-            damping= 2, # 1.814445687,
++
++            stiffness= 23.2, # 28.501246196,
++
++            damping= 2.48, # 1.814445687,
++
+             friction=0.05,
++
+             armature=0.007219450,
++
+         ),
++
+     },
++
+     joint_sdk_names=[
++
+         "left_hip_pitch_joint",
++
+         "left_hip_roll_joint",
++
+         "left_hip_yaw_joint",
++
+         "left_knee_pitch_joint",
++
+         "left_ankle_pitch_joint",
++
+         "left_ankle_roll_joint",
+ 
++
++
+         "right_hip_pitch_joint",
++
+         "right_hip_roll_joint",
++
+         "right_hip_yaw_joint",
++
+         "right_knee_pitch_joint",
++
+         "right_ankle_pitch_joint",
++
+         "right_ankle_roll_joint",
+ 
++
++
+         "waist_yaw_joint",
+ 
++
++
+     ],
++
+     legs_joint_names=[
++
+         "left_hip_pitch_joint",
++
+         "left_hip_roll_joint",
++
+         "left_hip_yaw_joint",
++
+         "left_knee_pitch_joint",
++
+         "left_ankle_pitch_joint",
++
+         "left_ankle_roll_joint",
++
+         "right_hip_pitch_joint",
++
+         "right_hip_roll_joint",
++
+         "right_hip_yaw_joint",
++
+         "right_knee_pitch_joint",
++
+         "right_ankle_pitch_joint",
++
+         "right_ankle_roll_joint",
++
+         "waist_yaw_joint"
++
+     ],
++
+     arms_joint_names=[
++
+     ],
++
+     left_knee_name="left_knee_pitch_joint",
++
+     right_knee_name="right_knee_pitch_joint"
+-)
++
++)
+\ No newline at end of file
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+index 361c356..a80eac0 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+@@ -100,7 +100,7 @@ gym.register(
+ )
+ 
+ gym.register(
+-    id="lyenleg-021-pos3-4827-vel",
++    id="lyenleg-025-KPKD3-4827-vel",
+     entry_point="isaaclab.envs:ManagerBasedRLEnv",
+     disable_env_checker=True,
+     kwargs={
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+index aa660f5..029d6c9 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+@@ -474,7 +474,7 @@ class RewardsCfg:
+             "sensor_cfg": SceneEntityCfg(
+                 "contact_forces",
+                 body_names=["left_ankle_roll_link", "right_ankle_roll_link"]),
+-            "threshold": 700,
++            "threshold": 300,
+             "max_over_penalize_forces": 400,
+             },
+     )
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+index a388b63..01cd30b 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+@@ -1,7 +1,7 @@
+ from . import velocity_env_cfg
+ from isaaclab.utils import configclass
+ from unitree_rl_lab.tasks.locomotionv2.mdp import rewards_ext
+-
++from unitree_rl_lab.tasks.locomotionv2.mdp import commands
+ from isaaclab.managers import RewardTermCfg as RewTerm
+ from isaaclab.managers import SceneEntityCfg
+ 
+@@ -107,23 +107,49 @@ class Robot48New3EnvCfg(Robot48Env4Cfg):
+     def __post_init__(self):
+         super().__post_init__()
+         self.scene.robot = ROBOT48NEW_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
++
++        # ====================== 核心：提高速度指令范围 ======================
++        self.commands.base_velocity.ranges = commands.CommandWithPhaseCfg.Ranges(
++            lin_vel_x=(-0.65, 0.65),   # 目标支持到 0.6+ m/s
++            lin_vel_y=(-0.45, 0.45),
++            ang_vel_z=(-1.8, 1.8)
++        )
++
++        # 加强速度跟踪奖励
++        self.rewards.track_lin_vel_xy.weight = 2.2
++        self.rewards.track_lin_vel_xy.params["std"] = 0.32
++
++        self.rewards.track_ang_vel_z.weight = 2.0
++        self.rewards.track_ang_vel_z.params["std"] = 0.35
++
++        # 足部宽度奖励（适合你的 48_knee3 机器人）
+         self.rewards.feet_width = RewTerm(
+-                func=rewards_ext.reward_feet_width,
+-                weight=0.3,
+-                params={
+-                    "asset_cfg":
+-                        SceneEntityCfg("robot", body_names=[
+-                            "left_knee_pitch_link",
+-                            "right_knee_pitch_link",
+-                            "left_ankle_roll_link",
+-                            "right_ankle_roll_link"],
+-                            preserve_order=True),
+-                    "target_width": 0.232,
+-                    "std": 0.12,
+-                }
+-            )
++            func=rewards_ext.reward_feet_width,
++            weight=0.35,
++            params={
++                "asset_cfg": SceneEntityCfg(
++                    "robot",
++                    body_names=[
++                        "left_knee_pitch_link",
++                        "right_knee_pitch_link",
++                        "left_ankle_roll_link",
++                        "right_ankle_roll_link"
++                    ],
++                    preserve_order=True
++                ),
++                "target_width": 0.235,   # 根据你机器人实际腿宽微调
++                "std": 0.13,
++            }
++        )
++
++        # 足部抬高保持原来设置
+         self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance
+         self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance
++        self.rewards.reward_feet_clearance.weight = 0.28
++        self.rewards.penalize_feet_clearance.weight = -0.09
++
++        # 稍微放松能量惩罚，让高速时更敢发力
++        self.rewards.energy.weight = -1.2e-5
+ 
+ 
+ @configclass
+@@ -140,13 +166,69 @@ class Robot48New3PlayEnvCfg(Robot48PlayEnv4Cfg):
+ class Robot48New3_2EnvCfg(Robot48New3EnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
++        
++        # 先把速度范围降下来，避免策略崩溃
++        self.commands.base_velocity.ranges = commands.CommandWithPhaseCfg.Ranges(
++            lin_vel_x=(-0.30, 0.30),   # ← 先保守一点，后面慢慢提
++            lin_vel_y=(-0.30, 0.30),
++            ang_vel_z=(-1.2, 1.2)
++        )
++
++        # 重点加强抬脚奖励
+         self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance_v2
++        self.rewards.reward_feet_clearance.weight = 0.55      # 明显加强
++        self.rewards.penalize_feet_clearance.weight = -0.18
++        self.rewards.reward_feet_clearance.params["target_height"] = 0.06
++        self.rewards.penalize_feet_clearance.params["target_height"] = 0.06
++
++        # 足部宽度保持
++        self.rewards.feet_width.weight = 0.40
++        self.rewards.feet_width.params["target_width"] = 0.24
++
++
++# @configclass
++# class Robot48New3_2PlayEnvCfg(Robot48New3PlayEnvCfg):
++#     def __post_init__(self):
++#         super().__post_init__()
++#         self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
++#         self.rewards.penalize_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+ 
+ 
+ @configclass
+ class Robot48New3_2PlayEnvCfg(Robot48New3PlayEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
++        self.scene.robot = ROBOT48NEW_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
++
++        # Play 必须和训练完全一致！
++        self.commands.base_velocity.ranges = commands.CommandWithPhaseCfg.Ranges(
++            lin_vel_x=(-0.30, 0.30),
++            lin_vel_y=(-0.30, 0.30),
++            ang_vel_z=(-1.2, 1.2)
++        )
++
+         self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance_v2
++
++        self.rewards.feet_width = RewTerm(
++            func=rewards_ext.reward_feet_width,
++            weight=0.40,
++            params={
++                "asset_cfg": SceneEntityCfg(
++                    "robot",
++                    body_names=[
++                        "left_knee_pitch_link", "right_knee_pitch_link",
++                        "left_ankle_roll_link", "right_ankle_roll_link"
++                    ],
++                    preserve_order=True),
++                "target_width": 0.24,
++                "std": 0.13,
++            }
++        )
++
++        self.episode_length_s = 40.0
++        self.commands.base_velocity.resampling_time_range = (8.0, 12.0)
++
++
++

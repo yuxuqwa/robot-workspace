@@ -1,0 +1,268 @@
+FSM:
+  _: # enabled fsms
+    Passive:
+      id: 1
+    FixStand:
+      id: 2
+    Velocity:
+      id: 3
+      type: RLBase
+    Lyenbot_Squat:
+      id: 101
+      type: Squat
+    Lyenbot_Stomp:
+      id: 102
+      type: Stomp
+    Lyenbot_Velocity2:
+      id: 103
+      type: Velocity2
+    HolosomaVelocity:
+      id: 104
+      type: RLBase
+  Passive:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+    mode: [
+      1,1,1,1,1,1,
+      1,1,1,1,1,1,
+      1,
+    ]
+    # kd: [
+    #   0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+    #   0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+    #   0.1,
+    # ]
+    kd: [
+      1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+      1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+      1.0,
+    ]
+  FixStand:
+    transitions:
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+
+    # kp: [
+    #   40.179238471, 99.098427777, 40.179238471, 99.098427777, 14.3, 14.3, # 28.501246196, 28.501246196,
+    #   40.179238471, 99.098427777, 40.179238471, 99.098427777, 14.3, 14.3, # 28.501246196, 28.501246196,
+    #   40.179238471,
+    # ]
+    # kd: [
+    #   2.557889765, 6.308801854, 2.557889765, 6.308801854, 0.907, 0.907, # 1.814445687, 1.814445687,
+    #   2.557889765, 6.308801854, 2.557889765, 6.308801854, 0.907, 0.907, # 1.814445687, 1.814445687,
+    #   2.557889765,
+    # ]
+
+    # kp: [
+    #   125.0, 90.0, 50.0, 125.0, 5.75, 5.75,
+    #   125.0, 90.0, 50.0, 125.0, 5.75, 5.75,
+    #   90.0,
+    # ]
+    # kd: [
+    #   6.0, 4.0, 2.0, 6.0, 2.65, 2.65,
+    #   6.0, 4.0, 2.0, 6.0, 2.65, 2.65,
+    #   4.0,
+    # ]
+
+    # kp: [100.0, 80.0, 80.0, 100.0, 12.0, 12.0,
+    #          100.0, 80.0, 80.0, 100.0, 12.0, 12.0,
+    #         80.0]
+    # kd: [4.0, 3.0, 3.0, 4.0, 2.0, 2.0,
+    #        4.0, 3.0, 3.0, 4.0, 2.0, 2.0,
+    #        3.0]
+
+
+
+    kp: [95.0, 80.0, 70.0, 90.0, 10.0, 10.0,
+                         95.0, 80.0, 70.0, 90.0, 10.0, 10.0,
+                         80.0]
+    kd: [3.0, 3.0, 3.0, 3.0, 2.0, 2.0,
+                          3.0, 3.0, 3.0, 3.0, 2.0, 2.0, 3.0]
+    # kp: [
+    #   200, 100, 100,200, 6, 6, # 28.501246196, 28.501246196,
+    #   200, 100, 100,200, 6, 6, # 28.501246196, 28.501246196,
+    #   100,
+    # ]
+    # kd: [
+    #   10, 5, 5,10, 2.65, 2.65, # 1.814445687, 1.814445687,
+    #   10, 5, 5,10, 2.65, 2.65,  # 1.814445687, 1.814445687,
+    #   5,
+    # ]
+    # kp: [
+    #   160, 100, 50, 160, 5.75, 2.65, # 28.501246196, 28.501246196,
+    #   160, 100, 50, 160, 5.75, 2.65,  # 28.501246196, 28.501246196,
+    #   100,
+    # ]
+    # kd: [
+    #   6, 4, 2, 6, 2.65,  2.65, # 1.814445687, 1.814445687,
+    #   6, 4, 2, 6, 2.65,  2.65,  # 1.814445687, 1.814445687,
+    #   6,
+    # ]
+
+    ts: [0, 3]
+    # qs: [
+    #   [],
+    #   [ -0.1, 0,0,0.3,-0.2,0,
+    #     -0.1, 0,0,0.3,-0.2,0,
+    #     0,
+
+    qs: [
+      [],
+      [ -0.163,-0.0027917180,-0.035062677,0.3, -0.141109927, 0,
+        -0.163, 0.0027917180, 0.035062677,0.3, -0.141109927, 0,
+        0,
+      ]
+    ]
+
+
+#  [-0.162680918, -0.162680918,
+#                                           0.0,
+#                                           0.002791718, -0.002791718,
+#                                           0.035062677, .035062677,
+#                                           0.3, 0.3,
+#                                         -0.141109927, -0.141109927,
+#                                          0.0, 0.0]
+
+  Velocity:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+    policy_dir: config/policy/lyenbotlegs_2026-02-28_11-13-38/
+
+  Lyenbot_Squat:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+    policy_dir: config/policy/lyenbotlegcamsquatv1/2026-02-04_16-32-32/
+
+  Lyenbot_Stomp:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+    policy_dir: config/policy/lyenbotlegs_kp125_stomp_2026-03-06_09-25-35/
+
+  Lyenbot_Velocity2:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      HolosomaVelocity: RT + X.on_pressed
+    ####4.13####
+    # policy_dir: config/policy/04_13_blue/04_13
+
+    ####5.21####
+    # policy_dir: config/policy/0521/05_21_01
+
+    ####5.22####
+    # policy_dir: config/policy/05_22_blue/05_22_01
+    # policy_dir: config/policy/05_22_blue/05_22_02
+    ####5.23_cao####
+    # policy_dir: config/policy/05_23_01
+   
+   
+    # policy_dir: config/policy/0526/lyenlegs_extangzvelocity_2026-05-25_22-58-12
+    # policy_dir: config/policy/0526/lyenlegs_extvelocity_vel_adaptive_2026-05-25_23-32-56
+    # policy_dir: config/policy/0526/lyenlegs_beziervelocity_2026-05-25_22-46-05
+
+
+    # policy_dir: config/policy/0530_green/lyenleg_027_baseline_scale_260522_green_1
+
+    # policy_dir: config/policy/0526_green/lyenleg_027_baseline_interval_push_260519_green_1
+
+
+    # 0526
+    # policy_dir: config/policy/0526/lyenlegs_extadaptivevelocity_2026-05-26_21-03-10
+    # policy_dir: config/policy/05_26_blue/05_26_01
+       
+    # policy_dir: config/policy/0529/lyenlegs_beziervelocity_2026-05-28_22-15-37
+    # policy_dir: config/policy/0529/lyenlegs_extadaptivevelocity_2026-05-28_22-05-34
+    # policy_dir: config/policy/0529/lyenlegs_extangzvelocity_2026-05-28_21-56-55
+
+    # policy_dir: config/policy/0523/2026-05-23_14-57-14
+    # policy_dir: config/policy/0523/2026-05-23_15-55-56
+  
+
+    # 0530
+    # policy_dir: config/policy/0530_green/lyenleg_027_baseline_scale_260522_green_1
+    # policy_dir: config/policy/0601/lyenleg_027_baseline_mix_260529_green
+
+
+
+    # 0602
+    # policy_dir: config/policy/0602/lyenlegs_2026-06-01_18-04-04
+    # policy_dir: config/policy/0602/lyenlegs_pbr_2026-06-01_18-04-42
+    # policy_dir: config/policy/0602/lyenlegs_vae_2026-06-01_18-01-54
+
+
+    # 0602
+    # policy_dir: config/policy/0602_zeng/lyenlegs_2026-06-02_13-45-49
+    # policy_dir: config/policy/0602_zeng/lyenlegs_pbrs_2026-06-02_21-20-13
+    # policy_dir: config/policy/0602_zeng/lyenlegs_privacy_2026-06-02_16-48-43
+
+
+    # 0603
+    # policy_dir: config/policy/0603/lyenleg_027_baseline_feetslide_260602_green_1
+    # policy_dir: config/policy/0603/lyenleg_027_baseline_feetslide_260602_green_2
+    # policy_dir: config/policy/0526/lyenlegs_extadaptivevelocity_2026-05-26_21-03-10
+
+
+    # 0612
+    # policy_dir: config/policy/0612_green/lyenleg_027_baseline_actionrate_260611_green_1
+    # policy_dir: config/policy/0612_green/lyenleg_027_baseline_actionrate_260611_green_2
+    # policy_dir: config/policy/0612_green/lyenleg_027_baseline_actionrate_260611_green_3
+    policy_dir: config/policy/0612_green/lyenleg_027_baseline_actionrate_260611_green_4    #yes
+
+
+
+    # policy_dir: config/policy/0612_green/lyenleg_027_baseline_actionrate_260611_green_1
+
+    # policy_dir: config/policy/0613/cam_2026-06-12_16-48-57_31395
+
+    # policy_dir: config/policy/2026-06-14_14-58-36
+
+    # 0613
+    # policy_dir: config/policy/0613_green/lyenleg_027_baseline_actionrate_260612_green_1
+    # policy_dir: config/policy/0613_green/lyenleg_027_baseline_actionrate_260612_green_2
+    # policy_dir: config/policy/0613_green/lyenleg_027_baseline_actionrate_260612_green_3
+
+
+    # policy_dir: config/policy/0615_test/cam_2026-06-12_16-48-57_31395
+    # policy_dir: config/policy/0615_test/cam_2026-06-13_13-30-12_15_12_30708
+    
+
+  HolosomaVelocity:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+      Lyenbot_Stomp: RB + A.on_pressed
+      Lyenbot_Velocity2: RB + B.on_pressed
+    ######################   policy_dir: config/policy/20260308_104813-lyenbotlegloc_loc_fastsac_v1-locomotion_35_40/
+    policy_dir: config/policy/20260308_104813-lyenbotlegloc_loc_fastsac_v1-locomotion_35_40/
+    # policy_dir: config/policy/20260309_131037-lyenbotlegloc_fastsac_g1_v1-locomotion/
+
+

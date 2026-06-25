@@ -1,0 +1,73 @@
+FSM:
+  _: # enabled fsms
+    Passive:
+      id: 1
+    FixStand:
+      id: 2
+    Velocity:
+      id: 3
+      type: RLBase
+    Lyenbot_Squat:
+      id: 101
+      type: Squat
+  Passive:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+    mode: [
+      1,1,1,1,1,1,
+      1,1,1,1,1,1,
+      1,
+      1,1,1,1,1,
+      1,1,1,1,1,
+    ]
+    kd: [
+      0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+      0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+      0.1,
+      0.1, 0.1, 0.1, 0.1, 0.1,
+      0.1, 0.1, 0.1, 0.1, 0.1,
+    ]
+  FixStand:
+    transitions:
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+    kp: [
+      40.179238471, 99.098427777, 40.179238471, 99.098427777, 14.3, 14.3, # 28.501246196, 28.501246196,
+      40.179238471, 99.098427777, 40.179238471, 99.098427777, 14.3, 14.3, # 28.501246196, 28.501246196,
+      40.179238471,
+      14.250623098, 14.250623098, 14.250623098, 14.250623098, 14.250623098,
+      14.250623098, 14.250623098, 14.250623098, 14.250623098, 14.250623098,
+    ]
+    kd: [
+      2.557889765, 6.308801854, 2.557889765, 6.308801854, 0.907, 0.907, # 1.814445687, 1.814445687,
+      2.557889765, 6.308801854, 2.557889765, 6.308801854, 0.907, 0.907, # 1.814445687, 1.814445687,
+      2.557889765,
+      0.907222843, 0.907222843, 0.907222843, 0.907222843, 0.907222843,
+      0.907222843, 0.907222843, 0.907222843, 0.907222843, 0.907222843,
+    ]
+    ts: [0, 3]
+    qs: [
+      [],
+      [ -0.1, 0,0,0.3,-0.2,0,
+        -0.1, 0,0,0.3,-0.2,0,
+        0,
+        0.2, 0.2,0,0.97,0,
+        0.2,-0.2,0,0.97,0
+      ]
+    ]
+  Velocity:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Lyenbot_Squat: RB + Y.on_pressed
+    policy_dir: config/policy/UnitreeRL/2026-01-09_14-37-09
+  Lyenbot_Squat:
+    transitions:
+      FixStand: LT + up.on_pressed
+      Passive: LT + B.on_pressed
+      Velocity: RB + X.on_pressed
+    policy_dir: config/policy/lyenbot_squat/2026-01-12_12-10-03
+

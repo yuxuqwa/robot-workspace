@@ -1,0 +1,106 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index a15fce5..e353605 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -1,5 +1,5 @@
+ from isaaclab.managers import RewardTermCfg as RewTerm, \
+-                              SceneEntityCfg
++                              SceneEntityCfg, CurriculumTermCfg as CurrTerm
+ 
+ from isaaclab.envs import ManagerBasedRLEnvCfg
+ from isaaclab.utils import configclass
+@@ -76,17 +76,74 @@ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+         super().__post_init__()
+         self.rewards.feet_clearance = RewTerm(
+                 func=mdp.foot_clearance_ext_vel_adaptive,
+-                 weight=1,
++                 weight=1.2, # 1,
+                  params={
+                     "std": 0.03,
+-                    "tanh_mult": 4.0,
++                    "tanh_mult": 3.5, # 4.0,
+                     "std_max": 0.05,
+                     "tanh_mult_min": 2,
+-                    "target_height": 0.075,
++                    "target_height": 0.06, # 0.075,
+                     "command_name": "base_velocity",
+                     "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
+                 },
+             )
++        
++        self.rewards.base_ang_vel_z = RewTerm(
++            func=mdp.ang_vel_z_l2,
++            weight=-0.1,
++        )
++        self.rewards.feet_too_near.weight = 0.40
++        self.rewards.knee_too_near.weight = 0.28
++        self.rewards.base_angular_velocity.weight=-0.5
++        self.rewards.joint_deviation_roll.weight=-1.5
++
++        self.rewards.feet_orientation.weight=0.75
++        self.rewards.feet_slide.weight=-0.5
++
++        self.curriculum.base_ang_vel_z_levels = CurrTerm(
++            func=mdp.penalty_levels,
++            params={
++                "penalty_term_name": "base_ang_vel_z",
++                "max_weight": -0.1,
++                "min_weight": -1.0,
++                "step": 0.00005,
++                "up_threshold": 0.8,
++                "down_threshold": 0.65,
++            },
++        )
++        self.curriculum.joint_deviation_yaw_levels = CurrTerm(
++            func=mdp.penalty_levels,
++            params={
++                "penalty_term_name": "joint_deviation_yaw",
++                "max_weight": -1.8,
++                "min_weight": -4.0,
++                "step": 0.00005,
++                "up_threshold": 0.8,
++                "down_threshold": 0.65,
++            },
++        )
++        self.curriculum.joint_deviation_roll_levels = CurrTerm(
++            func=mdp.penalty_levels,
++            params={
++                "penalty_term_name": "joint_deviation_roll",
++                "max_weight": -1.5,
++                "min_weight": -4.0,
++                "step": 0.00005,
++                "up_threshold": 0.8,
++                "down_threshold": 0.65,
++            },
++        )
++        self.curriculum.flat_orientation_levels = CurrTerm(
++            func=mdp.penalty_levels,
++            params={
++                "penalty_term_name": "flat_orientation_l2",
++                "max_weight": -50,
++                "min_weight": -80,
++                "step": 0.005,
++                "up_threshold": 0.8,
++                "down_threshold": 0.65,
++            },
++        )
+ 
+ @configclass
+ class ExtPrivacyEnvCfg(ExtAdaptiveEnvCfg):

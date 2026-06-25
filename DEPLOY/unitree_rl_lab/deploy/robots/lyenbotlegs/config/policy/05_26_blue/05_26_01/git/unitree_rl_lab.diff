@@ -1,0 +1,882 @@
+--- git status ---
+On branch v20260204
+Your branch is up to date with 'origin/v20260204'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/agents/rsl_rl_ppo_cfg.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/rewards_ext.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	scripts/gait.py
+	scripts/phas_gait.py
+	source/unitree_rl_lab/unitree_rl_lab/assets/robots/.ipynb_checkpoints/
+	source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3_92KPKD_sh.py
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/mdp/.ipynb_checkpoints/
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/.ipynb_checkpoints/
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/.ipynb_checkpoints/
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/bezier.py
+	source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/.ipynb_checkpoints/
+	test/
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py b/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+index 04bf58a..4f1752b 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/assets/robots/lyenbot_legs_48_knee3.py
+@@ -54,16 +54,16 @@ LYENBOT_CFG = unitree.UnitreeArticulationCfg(
+                 "waist_yaw_joint": 17.79,
+             },
+             stiffness={
+-                ".*_hip_pitch_joint": 95,  #
+-                ".*_hip_yaw_joint": 70,  #
+-                "waist_yaw_joint": 80,  #
++                ".*_hip_pitch_joint": 100,  #
++                ".*_hip_yaw_joint": 80,  #
++                "waist_yaw_joint": 100,  #
+             },
+             damping={
+-                ".*_hip_pitch_joint": 3,
+-                ".*_hip_yaw_joint": 3,
+-                "waist_yaw_joint": 3
++                ".*_hip_pitch_joint": 4.5,
++                ".*_hip_yaw_joint": 5.5,
++                "waist_yaw_joint": 4.5
+             },
+-            friction=0.05,
++            friction=0.01,
+             armature=0.010177520,
+         ),
+         "N7520-22.5": ImplicitActuatorCfg(
+@@ -78,13 +78,13 @@ LYENBOT_CFG = unitree.UnitreeArticulationCfg(
+             },
+             stiffness={
+                 ".*_hip_roll_joint": 80,  #
+-                ".*_knee_pitch_joint": 75,  #
++                ".*_knee_pitch_joint": 72,  #
+             },
+             damping={
+-                ".*_hip_roll_joint": 3,
+-                ".*_knee_pitch_joint": 3
++                ".*_hip_roll_joint": 5.5,
++                ".*_knee_pitch_joint": 5.5
+             },
+-            friction=0.05,
++            friction=0.01,
+             armature=0.025101925,
+         ),
+         "N5020-16-parallel": ImplicitActuatorCfg(
+@@ -94,8 +94,8 @@ LYENBOT_CFG = unitree.UnitreeArticulationCfg(
+                 ".*ankle_roll.*": 48
+             },
+             velocity_limit_sim=16.22,
+-            stiffness= 27, # 28.501246196,
+-            damping= 2, # 1.814445687,
++            stiffness= 35, # 28.501246196,
++            damping= 4.5, # 1.814445687,
+             friction=0.05,
+             armature=0.007219450,
+         ),
+@@ -138,3 +138,5 @@ LYENBOT_CFG = unitree.UnitreeArticulationCfg(
+     left_knee_name="left_knee_pitch_joint",
+     right_knee_name="right_knee_pitch_joint"
+ )
++
++
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/agents/rsl_rl_ppo_cfg.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/agents/rsl_rl_ppo_cfg.py
+index 59a15f5..6912aaa 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/agents/rsl_rl_ppo_cfg.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/agents/rsl_rl_ppo_cfg.py
+@@ -11,7 +11,7 @@ from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, R
+ @configclass
+ class BasePPORunnerCfg(RslRlOnPolicyRunnerCfg):
+     num_steps_per_env = 24
+-    max_iterations = 50000
++    max_iterations = 500000
+     save_interval = 1000
+     experiment_name = ""  # same as task name
+     empirical_normalization = False
+@@ -48,7 +48,7 @@ to load "Unitree-G1-23dof-Velocity" module
+ @configclass
+ class BasePPORunnerCfgFixForUnitree(RslRlOnPolicyRunnerCfg):
+     num_steps_per_env = 24
+-    max_iterations = 50000
++    max_iterations = 500000
+     save_interval = 1000
+     experiment_name = ""  # same as task name
+     empirical_normalization = False
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/rewards_ext.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/rewards_ext.py
+index d513cee..7249920 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/rewards_ext.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/mdp/rewards_ext.py
+@@ -86,22 +86,17 @@ def feet_slide(env,
+ def reward_feet_width(
+     env: ManagerBasedRLEnv,
+     asset_cfg: SceneEntityCfg,
+-    target_width: float = 0.2,
+-    std: float = 0.04
++    target_width: float,
++    std: float
+ ) -> torch.Tensor:
+-
++    """足部宽度约束"""
+     asset: Articulation = env.scene[asset_cfg.name]
+     body_pos_w = asset.data.body_pos_w[:, asset_cfg.body_ids]
+-
+     quat_w = torch.repeat_interleave(asset.data.root_link_quat_w[:, None, :], body_pos_w.shape[1], dim=1)
+-
+     body_pos = math_utils.quat_apply_inverse(quat_w, body_pos_w)
+-
+-    #error = torch.square((torch.abs(body_pos[:, 0::2, 1] - body_pos[:, 1::2, 1]) - target_width) / std)
+-    error = torch.abs((torch.abs(body_pos[:, 0::2, 1] - body_pos[:, 1::2, 1]) - target_width) / std)
+-
+-    # 将偏差放大（乘以 100），计算其指数惩罚，最后求所有对的平均值作为最终 reward
+-    return - torch.norm(error, dim=-1) + torch.norm(torch.exp(- error), dim = -1)
++    actual_width = torch.abs(body_pos[:, 0, 1] - body_pos[:, 1, 1])
++    error = (actual_width - target_width) / std
++    return torch.exp(-torch.square(error))
+ 
+ def penalize_feet_forces(env: ManagerBasedRLEnv,
+    sensor_cfg: SceneEntityCfg,
+@@ -198,70 +193,324 @@ def penalize_foot_clearance(
+ 
+ 
+ 
++# def reward_foot_clearance_v2(
++#     env: ManagerBasedRLEnv,
++#     command_name: str,
++
++#     std: float,
++#     max_height: float,
++#     target_height: float,
++#     speed: float,
++
++#     asset_cfg: SceneEntityCfg,
++# ) -> torch.Tensor:
++#     """Reward the swinging feet for clearing a specified height off the ground"""
++
++#     cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
++
++#     swing_phase = torch.logical_and(cmd.feet_swing_phases > 0.008, cmd.feet_swing_phases < 0.992)
++
++#     #swing_target0 = torch.sin(swing_phase * torch.pi) * target_height
++#     #swing_target = torch.clamp_min(swing_target0, min=0.0)
++#     swing_target = swing_phase.float() * target_height
++
++#     asset: Articulation = env.scene[asset_cfg.name]
++#     feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006  ##
++#     # feet_error = torch.clamp_max(feet_z - target_height, max=0) # allow feet to be higher than target, but penalize if they are lower
++#     feet_error = feet_z - swing_target
++
++#     clamp_mask = swing_target > 0.008
++#     feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0) # only penalize when target height is above 0 (i.e. during swing phase)
++
++#     diff = torch.square(feet_error / std)
++
++#     feet_exp = torch.exp(- diff)
++#     return torch.mean(feet_exp, dim=-1)
++
++
++
+ def reward_foot_clearance_v2(
+     env: ManagerBasedRLEnv,
+     command_name: str,
++    std: float,
++    max_height: float,
++    target_height: float,
++    speed: float,
++    asset_cfg: SceneEntityCfg,
++) -> torch.Tensor:
++    """
++    优化后的抬脚奖励：采用正弦平滑轨迹 (Sinusoidal Trajectory)
++    让机器人像人一样平滑起跳和着地，而不是瞬间抽脚。
++    """
++    cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
++    # 获取摆动相位 (0.0 到 1.0)
++    swing_phase = cmd.feet_swing_phases
++    
++    # 核心优化：使用正弦曲线生成目标高度轨迹
++    # sin(pi * phase) 在 phase=0.5 时达到峰值 target_height
++    swing_target = torch.sin(swing_phase * torch.pi) * target_height
++    # 仅在摆动相生效
++    swing_target = torch.where(swing_phase > 0, swing_target, torch.zeros_like(swing_target))
++
++    asset: Articulation = env.scene[asset_cfg.name]
++    # 获取脚部相对于地面的实际高度 (减去足部厚度偏移 0.006)
++    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006
++    
++    # 计算误差
++    feet_error = feet_z - swing_target
++    
++    # 关键点：只在摆动时惩罚高度不足，不惩罚抬得更高（提高越障能力）
++    clamp_mask = swing_target > 0.005
++    feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0)
++    
++    diff = torch.square(feet_error / std)
++    return torch.mean(torch.exp(-diff), dim=-1)
++
++def reward_foot_impact_velocity(
++    env: ManagerBasedRLEnv,
++    command_name: str,
++    asset_cfg: SceneEntityCfg,
++) -> torch.Tensor:
++    """
++    新增：落地冲击速度惩罚
++    在摆动相快结束时，惩罚过大的向下垂直速度，强迫机器人“轻柔着地”，这是稳定的关键。
++    """
++    cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
++    swing_phase = cmd.feet_swing_phases
++    
++    asset: Articulation = env.scene[asset_cfg.name]
++    # 获取足部在 Z 轴的线速度
++    feet_vel_z = asset.data.body_lin_vel_w[:, asset_cfg.body_ids, 2]
++    
++    # 仅在摆动相的后半段 (例如 phase > 0.8) 惩罚向下的速度 (vel < 0)
++    impact_mask = (swing_phase > 0.8) & (feet_vel_z < 0)
++    reward = torch.square(feet_vel_z) * impact_mask.float()
++    
++    return -torch.mean(reward, dim=-1)
++
++
++# def penalize_foot_clearance_v2(
++#     env: ManagerBasedRLEnv,
++#     command_name: str,
++
++#     std: float,
++#     max_height: float,
++#     target_height: float,
++#     speed: float,
++
++#     asset_cfg: SceneEntityCfg,
++# ) -> torch.Tensor:
++#     """Reward the swinging feet for clearing a specified height off the ground"""
+ 
++#     cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
++
++#     swing_phase = torch.logical_and(cmd.feet_swing_phases > 0.008, cmd.feet_swing_phases < 0.992)
++
++#     # swing_target0 = torch.sin(swing_phase * torch.pi) * target_height
++#     # swing_target = torch.clamp_min(swing_target0, min=0.0)
++#     swing_target = swing_phase.float() * target_height
++
++#     asset: Articulation = env.scene[asset_cfg.name]
++#     feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006  ##
++#     # feet_error = torch.clamp_max(feet_z - target_height, max=0) # allow feet to be higher than target, but penalize if they are lower
++#     feet_error = feet_z - swing_target
++
++#     clamp_mask = swing_target > 0.008
++#     feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0) # only penalize when target height is above 0 (i.e. during swing phase)
++
++#     diff = torch.square(feet_error / std)
++#     return torch.mean(diff, dim=-1)
++
++
++
++def penalize_foot_clearance_v2(
++    env: ManagerBasedRLEnv,
++    command_name: str,
+     std: float,
+     max_height: float,
+     target_height: float,
+     speed: float,
++    asset_cfg: SceneEntityCfg,
++) -> torch.Tensor:
++    """
++    优化后的惩罚项：与正弦轨迹保持一致
++    惩罚足部偏离平滑正弦曲线的行为，特别是针对高度不足的情况。
++    """
++    cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
++    
++    # 使用正弦波轨迹，确保与奖励函数同步
++    swing_phase = cmd.feet_swing_phases
++    swing_target = torch.sin(swing_phase * torch.pi) * target_height
++    # 仅在有抬脚意图时计算
++    swing_target = torch.where(swing_phase > 0, swing_target, torch.zeros_like(swing_target))
++
++    asset: Articulation = env.scene[asset_cfg.name]
++    # 实际高度偏移修正
++    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006
++    
++    # 误差计算
++    feet_error = feet_z - swing_target
++    
++    # 核心逻辑：只惩罚“高度不足”。
++    # 如果脚比正弦目标高，feet_error 为正，clamp_max(0) 会将其设为 0（不惩罚）。
++    # 如果脚比正弦目标低，feet_error 为负，平方后产生惩罚。
++    clamp_mask = swing_target > 0.005
++    feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0)
++    
++    # 使用二次方惩罚，离目标越远，罚得越狠
++    diff = torch.square(feet_error / std)
++    return torch.mean(diff, dim=-1)
++
+ 
++
++# ============================================================================
++# 贝塞尔曲线奖励函数
++# ============================================================================
++from . import bezier
++
++def reward_foot_clearance_bezier(
++    env: ManagerBasedRLEnv,
++    command_name: str,
++    std: float,
++    max_height: float,
++    target_height: float,
++    speed: float,
+     asset_cfg: SceneEntityCfg,
++    control_points: list[tuple[float, float]] | None = [(0.0, 0.0), (0.25, 2), (0.8, 0.4), (1.0, 0.0)],
++    use_clamp: bool = True,
++    swing_phase_threshold: float = 0.003
+ ) -> torch.Tensor:
+-    """Reward the swinging feet for clearing a specified height off the ground"""
++    """
++    使用贝塞尔曲线奖励摆动脚离地高度（参数化版本）
++
++    通过贝塞尔曲线生成平滑的脚部轨迹目标，奖励脚部实际高度接近目标高度。
+ 
++    Args:
++        env: 环境实例
++        command_name: 命令名称
++        std: 标准差，用于计算奖励
++        max_height: 最大高度（未使用，为了兼容性保留）
++        target_height: 目标高度
++        speed: 速度参数（未使用，为了兼容性保留）
++        asset_cfg: 资产配置
++        control_points: 贝塞尔曲线控制点，支持多种格式：
++            - None: 使用默认控制点 [(0.0, 0.0), (0.2, 0.9), (0.8, 0.2), (1.0, 0.0)]
++            - 列表: [(0.0, 0.0), (0.2, 0.9), (0.8, 0.2), (1.0, 0.0)]
++            - 字符串: "0.0,0.0;0.2,0.9;0.8,0.2;1.0,0.0"
++        use_clamp: 是否使用clamp限制误差（只惩罚高度不足）
++        swing_phase_threshold: 摆动相位阈值，低于此值认为脚在地面
++
++    Returns:
++        torch.Tensor: 奖励值
++    """
+     cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
+ 
+-    swing_phase = torch.logical_and(cmd.feet_swing_phases > 0.008, cmd.feet_swing_phases < 0.992)
++    # 使用摆动相位
++    swing_phase = cmd.feet_swing_phases
+ 
+-    #swing_target0 = torch.sin(swing_phase * torch.pi) * target_height
+-    #swing_target = torch.clamp_min(swing_target0, min=0.0)
+-    swing_target = swing_phase.float() * target_height
++    # 计算贝塞尔曲线目标高度
++    swing_target = bezier._bezier_target_height(swing_phase, target_height, control_points)
+ 
+     asset: Articulation = env.scene[asset_cfg.name]
+-    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006  ##
+-    # feet_error = torch.clamp_max(feet_z - target_height, max=0) # allow feet to be higher than target, but penalize if they are lower
++    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2]
++
++    # 计算高度误差
+     feet_error = feet_z - swing_target
+ 
+-    clamp_mask = swing_target > 0.008
+-    feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0) # only penalize when target height is above 0 (i.e. during swing phase)
++    # 如果使用clamp，只惩罚高度不足（脚低于目标）
++    if use_clamp:
++        clamp_mask = swing_target > swing_phase_threshold
++        feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0)
+ 
++    # 计算指数奖励
+     diff = torch.square(feet_error / std)
++    feet_exp = torch.exp(-diff)
+ 
+-    feet_exp = torch.exp(- diff)
+     return torch.mean(feet_exp, dim=-1)
+ 
+ 
+-def penalize_foot_clearance_v2(
++def penalize_foot_clearance_bezier(
+     env: ManagerBasedRLEnv,
+     command_name: str,
+-
+     std: float,
+     max_height: float,
+     target_height: float,
+     speed: float,
+-
+     asset_cfg: SceneEntityCfg,
++    control_points: list[tuple[float, float]] | None = [(0.0, 0.0), (0.25, 2), (0.8, 0.4), (1.0, 0.0)],
++    use_clamp: bool = True,
++    swing_phase_threshold: float = 0.003
+ ) -> torch.Tensor:
+-    """Reward the swinging feet for clearing a specified height off the ground"""
++    """
++    使用贝塞尔曲线惩罚摆动脚离地高度误差（参数化版本）
++
++    通过贝塞尔曲线生成平滑的脚部轨迹目标，惩罚脚部实际高度与目标高度的偏差。
++
++    Args:
++        env: 环境实例
++        command_name: 命令名称
++        std: 标准差，用于计算惩罚
++        max_height: 最大高度（未使用，为了兼容性保留）
++        target_height: 目标高度
++        speed: 速度参数（未使用，为了兼容性保留）
++        asset_cfg: 资产配置
++        control_points: 贝塞尔曲线控制点，支持多种格式：
++            - None: 使用默认控制点 [(0.0, 0.0), (0.2, 0.9), (0.8, 0.2), (1.0, 0.0)]
++            - 列表: [(0.0, 0.0), (0.2, 0.9), (0.8, 0.2), (1.0, 0.0)]
++            - 字符串: "0.0,0.0;0.2,0.9;0.8,0.2;1.0,0.0"
++        use_clamp: 是否使用clamp限制误差（只惩罚高度不足）
++        swing_phase_threshold: 摆动相位阈值，低于此值认为脚在地面
+ 
++    Returns:
++        torch.Tensor: 惩罚值
++    """
+     cmd: commands.CommandWithPhase = env.command_manager.get_term(command_name)
+ 
+-    swing_phase = torch.logical_and(cmd.feet_swing_phases > 0.008, cmd.feet_swing_phases < 0.992)
++    # 使用摆动相位
++    swing_phase = cmd.feet_swing_phases
+ 
+-    # swing_target0 = torch.sin(swing_phase * torch.pi) * target_height
+-    # swing_target = torch.clamp_min(swing_target0, min=0.0)
+-    swing_target = swing_phase.float() * target_height
++    # 计算贝塞尔曲线目标高度
++    swing_target = bezier._bezier_target_height(swing_phase, target_height, control_points)
+ 
+     asset: Articulation = env.scene[asset_cfg.name]
+-    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2] - 0.006  ##
+-    # feet_error = torch.clamp_max(feet_z - target_height, max=0) # allow feet to be higher than target, but penalize if they are lower
++    feet_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2]
++
++    # 计算高度误差
+     feet_error = feet_z - swing_target
+ 
+-    clamp_mask = swing_target > 0.008
+-    feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0) # only penalize when target height is above 0 (i.e. during swing phase)
++    # 如果使用clamp，只惩罚高度不足（脚低于目标）
++    if use_clamp:
++        clamp_mask = swing_target > swing_phase_threshold
++        feet_error[clamp_mask] = torch.clamp_max(feet_error[clamp_mask], max=0)
+ 
++    # 计算平方误差惩罚
+     diff = torch.square(feet_error / std)
++
+     return torch.mean(diff, dim=-1)
+ 
++
++# ============================================================================
++# 预设控制点配置
++# ============================================================================
++
++# 默认三次贝塞尔曲线（快速上升，缓慢下降）
++DEFAULT_CUBIC_BEZIER_POINTS = [(0.0, 0.0), (0.2, 0.9), (0.8, 0.2), (1.0, 0.0)]
++
++# 二次贝塞尔曲线（对称抛物线）
++DEFAULT_QUADRATIC_BEZIER_POINTS = [(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)]
++
++# 四次贝塞尔曲线（更复杂的轨迹）
++DEFAULT_QUARTIC_BEZIER_POINTS = [(0.0, 0.0), (0.2, 0.7), (0.4, 1.0), (0.6, 0.8), (1.0, 0.0)]
++
++# 线性插值（与v2版本类似，但平滑）
++DEFAULT_LINEAR_POINTS = [(0.0, 0.0), (1.0, 0.0)]
++
++# 正弦曲线近似（与原始版本类似）
++DEFAULT_SINUSOIDAL_POINTS = [(0.0, 0.0), (0.25, 0.5), (0.5, 1.0), (0.75, 0.5), (1.0, 0.0)]
++
++
++
++
++
++
++
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+index 361c356..a80eac0 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/__init__.py
+@@ -100,7 +100,7 @@ gym.register(
+ )
+ 
+ gym.register(
+-    id="lyenleg-021-pos3-4827-vel",
++    id="lyenleg-025-KPKD3-4827-vel",
+     entry_point="isaaclab.envs:ManagerBasedRLEnv",
+     disable_env_checker=True,
+     kwargs={
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+index aa660f5..eae8885 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_env_cfg.py
+@@ -102,20 +102,20 @@ class RobotSceneCfg(InteractiveSceneCfg):
+ class EventCfg:
+     """Configuration for events."""
+ 
+-    # startup
++    # ==================== Startup（启动时随机化） ====================
+     physics_material = EventTerm(
+         func=events.randomize_rigid_body_material,
+         mode="startup",
+         params={
+             "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+-            "static_friction_range": (0.3, 1.0),
++            "static_friction_range": (0.4, 1.2),
+             "dynamic_friction_range": (0.3, 1.0),
+-            "restitution_range": (0.0, 0.0),
+-            "num_buckets": 64,
++            "restitution_range": (0.0, 0.1),
++            "num_buckets": 128,
+         },
+     )
+ 
+-    base_mass = EventTerm(
++    base_mass = EventTerm(   # 保留你原来的
+         func=events.randomize_rigid_body_mass,
+         mode="startup",
+         params={
+@@ -125,20 +125,21 @@ class EventCfg:
+         },
+     )
+ 
+-    # reset
++    # ==================== Reset（每次 reset 强随机化） ====================
+     robot_joint_stiffness_and_damping = EventTerm(
+         func=events.randomize_actuator_gains,
+-        min_step_count_between_reset=720,
++        min_step_count_between_reset=600,
+         mode="reset",
+         params={
+             "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
+-            "stiffness_distribution_params": (0.75, 1.5),
+-            "damping_distribution_params": (0.3, 3.0),
++            "stiffness_distribution_params": (0.6, 1.8),   # 加强随机
++            "damping_distribution_params": (0.2, 4.0),
+             "operation": "scale",
+             "distribution": "log_uniform",
+         },
+     )
+-    robot_joint_pos_limits = EventTerm(
++
++    robot_joint_pos_limits = EventTerm(  
+         func=events.randomize_joint_parameters,
+         min_step_count_between_reset=720,
+         mode="reset",
+@@ -151,17 +152,18 @@ class EventCfg:
+             "distribution": "gaussian",
+         },
+     )
++
+     mass = EventTerm(
+         func=events.randomize_rigid_body_mass,
+         mode="reset",
+         params={
+             "asset_cfg": SceneEntityCfg("robot"),
+-            "mass_distribution_params": (0.6, 1.5),
++            "mass_distribution_params": (0.55, 1.6),   # 加强随机
+             "operation": "scale",
+         },
+     )
+ 
+-    body_com = EventTerm(
++    body_com = EventTerm(   # 保留原来的
+         func=events.randomize_rigid_body_com,
+         mode="reset",
+         params={
+@@ -179,27 +181,24 @@ class EventCfg:
+         mode="reset",
+         params={
+             "asset_cfg": SceneEntityCfg("robot", body_names="torso"),
+-            "force_range": (-5.0, 5.0),
+-            "torque_range": (-0.5, 0.5),
++            "force_range": (-8.0, 8.0),      # 加强
++            "torque_range": (-1.0, 1.0),
+         },
+     )
+-    reset_base = EventTerm(
++
++    reset_base = EventTerm(   # 保留原来的
+         func=events.reset_root_state_uniform,
+         mode="reset",
+         params={
+             "pose_range": {"x": (-0.5, 0.5), "y": (-0.5, 0.5), "yaw": (-3.14, 3.14)},
+             "velocity_range": {
+-                "x": (0.0, 0.0),
+-                "y": (0.0, 0.0),
+-                "z": (0.0, 0.0),
+-                "roll": (0.0, 0.0),
+-                "pitch": (0.0, 0.0),
+-                "yaw": (0.0, 0.0),
++                "x": (0.0, 0.0), "y": (0.0, 0.0), "z": (0.0, 0.0),
++                "roll": (0.0, 0.0), "pitch": (0.0, 0.0), "yaw": (0.0, 0.0),
+             },
+         },
+     )
+ 
+-    reset_robot_joints = EventTerm(
++    reset_robot_joints = EventTerm(   # 保留原来的
+         func=events.reset_joints_by_scale,
+         mode="reset",
+         params={
+@@ -208,36 +207,41 @@ class EventCfg:
+         },
+     )
+ 
+-    # interval
++    # ==================== Interval（间隔扰动） ====================
+     push_robot = EventTerm(
+         func=events.push_by_setting_velocity,
+         mode="interval",
+-        interval_range_s=(5.0, 5.0),
+-        params={"velocity_range": {"x": (-0.5, 0.5), "y": (-0.5, 0.5)}},
++        interval_range_s=(4.0, 8.0),      # 更频繁
++        params={"velocity_range": {"x": (-0.8, 0.8), "y": (-0.6, 0.6)}},
+     )
+ 
+-
+ @configclass
+ class CommandsCfg:
+     """Command specifications for the MDP."""
+     base_velocity = commands.CommandWithPhaseCfg(
+         asset_name="robot",
+-        resampling_time_range=(10.0, 10.0),
+-
+-        rel_standing_envs=0.2,
+-
+-        rel_heading_envs=1.0,
++        resampling_time_range=(8.0, 12.0),        # 缩短一点，让指令变化更频繁
++        
++        rel_standing_envs=0.15,                   # 稍微降低站立比例
++        rel_heading_envs=0.8,
+         heading_command=False,
+ 
+         debug_vis=False,
++
++        # ==================== 【核心修改】 ====================
+         ranges=commands.CommandWithPhaseCfg.Ranges(
+-            lin_vel_x=(-0.1, 0.1), lin_vel_y=(-0.1, 0.1), ang_vel_z=(-0.1, 0.1)
++            lin_vel_x=(-0.3, 0.3),      # 起始范围比原来大很多
++            lin_vel_y=(-0.25, 0.25),
++            ang_vel_z=(-0.6, 0.6)
+         ),
+         limit_ranges=commands.CommandWithPhaseCfg.Ranges(
+-            lin_vel_x=(-1, 1), lin_vel_y=(-1, 1), ang_vel_z=(-1, 1)
++            lin_vel_x=(-0.8, 0.8),      # 最终允许的最大速度范围
++            lin_vel_y=(-0.6, 0.6),
++            ang_vel_z=(-1.0, 1.0)
+         ),
++        # ====================================================
+ 
+-        period=0.6,  # 0.8, #
++        period=0.6,
+         offset=(0.0, 0.5),
+         threshold=0.55
+     )
+@@ -303,11 +307,14 @@ class RewardsCfg:
+     # -- task
+     track_lin_vel_xy = RewTerm(
+         func=rewards.track_lin_vel_xy_yaw_frame_exp,
+-        weight=1.6,
++        weight=2.0,                    # 从 1.6 → 2.0
+         params={"command_name": "base_velocity", "std": math.sqrt(0.25)},
+     )
++
+     track_ang_vel_z = RewTerm(
+-        func=rewards.track_ang_vel_z_world_exp, weight=1.5, params={"command_name": "base_velocity", "std": math.sqrt(0.25)}
++        func=rewards.track_ang_vel_z_world_exp, 
++        weight=1.8,                    # 从 1.5 → 1.8
++        params={"command_name": "base_velocity", "std": math.sqrt(0.25)}
+     )
+ 
+     alive = RewTerm(func=mdp_rewards.is_alive, weight=0.15)
+@@ -433,7 +440,7 @@ class RewardsCfg:
+ 
+     reward_feet_clearance = RewTerm(
+         func=rewards_ext.reward_foot_clearance,
+-        weight= 0.24,
++        weight= 0.35,
+         params={
+             "command_name": "base_velocity",
+ 
+@@ -451,7 +458,7 @@ class RewardsCfg:
+ 
+     penalize_feet_clearance = RewTerm(
+         func=rewards_ext.penalize_foot_clearance,
+-        weight= -0.095,
++        weight= -0.15,
+         params={
+             "command_name": "base_velocity",
+ 
+@@ -474,7 +481,7 @@ class RewardsCfg:
+             "sensor_cfg": SceneEntityCfg(
+                 "contact_forces",
+                 body_names=["left_ankle_roll_link", "right_ankle_roll_link"]),
+-            "threshold": 700,
++            "threshold": 300,
+             "max_over_penalize_forces": 400,
+             },
+     )
+@@ -587,4 +594,4 @@ class Robot30EnvCfg(RobotEnvCfg):
+ class Robot30PlayEnvCfg(RobotPlayEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.scene.robot = ROBOT30_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
++        self.scene.robot = ROBOT30_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+\ No newline at end of file
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+index a388b63..4dd6f23 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotionv2/robots/lyenbot_legs/velocity_ext.py
+@@ -1,10 +1,13 @@
+ from . import velocity_env_cfg
+ from isaaclab.utils import configclass
+ from unitree_rl_lab.tasks.locomotionv2.mdp import rewards_ext
+-
++from unitree_rl_lab.tasks.locomotionv2.mdp import commands
+ from isaaclab.managers import RewardTermCfg as RewTerm
+ from isaaclab.managers import SceneEntityCfg
+ 
++
++from isaaclab.envs.mdp import rewards as mdp_rewards
++
+ @configclass
+ class Robot30EnvCfg(velocity_env_cfg.Robot30EnvCfg):
+     def __post_init__(self):
+@@ -12,8 +15,8 @@ class Robot30EnvCfg(velocity_env_cfg.Robot30EnvCfg):
+         self.rewards.penalty_feet_orientation.weight = -3.0
+         self.rewards.reward_feet_clearance.weight = 0.5
+         self.rewards.penalize_feet_forces.weight = -0.03
+-        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance_v2
++        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance
+ 
+ @configclass
+ class Robot30PlayEnvCfg(velocity_env_cfg.Robot30PlayEnvCfg):
+@@ -27,8 +30,8 @@ class Robot30Env2Cfg(Robot30EnvCfg):
+         self.rewards.penalty_feet_orientation.weight = -3.0
+         self.rewards.reward_feet_clearance.weight = 0.5
+         self.rewards.penalize_feet_forces.weight = -0.03
+-        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance_v2
++        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance
+ 
+         self.rewards.reward_feet_clearance.params["target_height"] = 0.08
+         self.rewards.penalize_feet_clearance.params["target_height"] = 0.08
+@@ -58,13 +61,13 @@ class Robot30PlayEnv2Cfg(Robot30PlayEnvCfg):
+ class Robot30Env3Cfg(Robot30Env2Cfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.commands.base_velocity.period = 0.8
++        self.commands.base_velocity.period = 1.0
+ 
+ @configclass
+ class Robot30PlayEnv3Cfg(Robot30PlayEnv2Cfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.commands.base_velocity.period = 0.8
++        self.commands.base_velocity.period = 1.0
+ 
+ 
+ from unitree_rl_lab.assets.robots.lyenbot_legs_48 import LYENBOT_CFG as ROBOT48_CFG
+@@ -86,7 +89,7 @@ class Robot48PlayEnv3Cfg(Robot30PlayEnv3Cfg):
+ class Robot48Env4Cfg(Robot48Env3Cfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.commands.base_velocity.period = 0.6
++        self.commands.base_velocity.period = 1.0
+         self.rewards.reward_feet_clearance.params["target_height"] = 0.05
+         self.rewards.penalize_feet_clearance.params["target_height"] = 0.05
+         self.scene.robot = ROBOT48_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+@@ -95,7 +98,7 @@ class Robot48Env4Cfg(Robot48Env3Cfg):
+ class Robot48PlayEnv4Cfg(Robot48PlayEnv3Cfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.commands.base_velocity.period = 0.6
++        self.commands.base_velocity.period = 1.0
+         self.rewards.reward_feet_clearance.params["target_height"] = 0.05
+         self.rewards.penalize_feet_clearance.params["target_height"] = 0.05
+         self.scene.robot = ROBOT48_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+@@ -136,17 +139,74 @@ class Robot48New3PlayEnvCfg(Robot48PlayEnv4Cfg):
+ 
+ 
+ 
++
+ @configclass
+ class Robot48New3_2EnvCfg(Robot48New3EnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
++        
++        self.scene.robot = ROBOT48NEW_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
++        
++        self.commands.base_velocity.ranges = commands.CommandWithPhaseCfg.Ranges(
++            lin_vel_x=(-0.35, 0.35),
++            lin_vel_y=(-0.18, 0.18),
++            ang_vel_z=(-0.5, 0.5)
++        )
++        
++        self.actions.JointPositionAction.scale = 0.23
++        
++        # Base height 根据 URDF 实际高度微调
++        self.rewards.base_height.weight = -13.0
++        self.rewards.base_height.params["target_height"] = 0.87   # URDF torso 位置建议值
++        
++        self.rewards.flat_orientation_l2.weight = -7.0
++        self.rewards.base_angular_velocity.weight = -0.15
++        self.rewards.base_linear_velocity.weight = -2.2
++        
++        # 抬脚保持
++        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance
++        self.rewards.reward_feet_clearance.weight = 0.68
++        self.rewards.penalize_feet_clearance.weight = -0.26
++        self.rewards.reward_feet_clearance.params["target_height"] = 0.065
++        self.rewards.penalize_feet_clearance.params["target_height"] = 0.065
++        
++        self.rewards.action_rate.weight = -0.07
++        self.rewards.energy.weight = -1.9e-5
++
+ 
+ 
+ @configclass
+ class Robot48New3_2PlayEnvCfg(Robot48New3PlayEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
+-        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
+-        self.rewards.penalize_feet_clearance.func = rewards_ext.reward_foot_clearance_v2
++        
++        self.scene.robot = ROBOT48NEW_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
++        
++        # ==================== Play 时建议的参数 ====================
++        self.episode_length_s = 30.0          # Play 时可以更长，便于观察
++        
++        # 速度指令 - 与 Training 保持一致（保守）
++        self.commands.base_velocity.ranges = commands.CommandWithPhaseCfg.Ranges(
++            lin_vel_x=(-0.35, 0.35),
++            lin_vel_y=(-0.18, 0.18),
++            ang_vel_z=(-0.5, 0.5)
++        )
++        
++        # 动作幅度 - 与 Training 一致
++        self.actions.JointPositionAction.scale = 0.23
++        
++        # 抬脚参数 - 与 Training 一致
++        self.rewards.reward_feet_clearance.func = rewards_ext.reward_foot_clearance
++        self.rewards.penalize_feet_clearance.func = rewards_ext.penalize_foot_clearance
++        self.rewards.reward_feet_clearance.weight = 0.70
++        self.rewards.penalize_feet_clearance.weight = -0.28
++        self.rewards.reward_feet_clearance.params["target_height"] = 0.065
++        self.rewards.penalize_feet_clearance.params["target_height"] = 0.065
++        
++        # 其他重要同步项
++        self.rewards.feet_width.weight = 0.4
++        self.rewards.feet_width.params["target_width"] = 0.24
++        self.rewards.action_rate.weight = -0.06
++
++

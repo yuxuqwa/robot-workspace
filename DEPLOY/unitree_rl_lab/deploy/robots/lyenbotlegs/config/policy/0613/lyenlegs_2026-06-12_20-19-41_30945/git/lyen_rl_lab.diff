@@ -1,0 +1,92 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/mdp/rewards_ext.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/mdp/rewards_ext.py b/source/tasks/locomotion/mdp/rewards_ext.py
+index 9bf6ecb..a43911c 100644
+--- a/source/tasks/locomotion/mdp/rewards_ext.py
++++ b/source/tasks/locomotion/mdp/rewards_ext.py
+@@ -293,6 +293,7 @@ def foot_clearance_ext(
+     target_height: float,
+     std: float,
+     tanh_mult: float,
++    gate_base: float = 0.1,
+     command_name: str = "base_velocity",
+ ) -> torch.Tensor:
+     """Reward the swinging feet for clearing a specified height off the ground.
+@@ -322,7 +323,7 @@ def foot_clearance_ext(
+     diff_penalty = is_swing * torch.clamp_max(diff, max=0) + (1 - is_swing) * torch.clamp_min(diff, min=0)
+     height_error = torch.square(diff_penalty)
+     # Additive gating: 30% base + 70% velocity-gated
+-    reward = height_error * (0.3 + 0.7 * vel_gate)
++    reward = height_error * (gate_base + (1 - gate_base) * vel_gate)
+ 
+     return torch.exp(-torch.sum(reward, dim=1))
+ 
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index d831ab5..db909df 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -74,20 +74,42 @@ class RobotPlayEnvCfg(RobotEnvCfg):
+ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
++        # self.rewards.feet_clearance = RewTerm(
++        #         func=mdp.foot_clearance_ext_vel_adaptive,
++        #          weight=1,
++        #          params={
++        #             "std": 0.03,
++        #             "tanh_mult": 4.0,
++        #             "std_max": 0.05,
++        #             "tanh_mult_min": 2,
++        #             "target_height": 0.075,
++        #             "command_name": "base_velocity",
++        #             "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
++        #         },
++        #     )
++
+         self.rewards.feet_clearance = RewTerm(
+-                func=mdp.foot_clearance_ext_vel_adaptive,
+-                 weight=1,
++                func=mdp.foot_clearance_ext,
++                 weight=2.5, # 1,
+                  params={
+                     "std": 0.03,
+-                    "tanh_mult": 4.0,
+-                    "std_max": 0.05,
+-                    "tanh_mult_min": 2,
+-                    "target_height": 0.075,
++                    "tanh_mult": 2.8,
++                    "target_height": 0.055,
+                     "command_name": "base_velocity",
++                    "gate_base": 0.1, # 0.3,
+                     "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
+                 },
+             )
+ 
++        self.rewards.gait.weight = 0.5
++        self.rewards.joint_deviation_ap.weight = -0.3
++        self.rewards.joint_deviation_ap.params["std"] = 0.5
++
++        self.rewards.action_rate.weight = - 0.15
++        self.curriculum.action_rate_levels.params["max_weight"] = self.rewards.action_rate.weight
++
++
++
+ @configclass
+ class ExtPrivacyEnvCfg(ExtAdaptiveEnvCfg):
+     observations: obs_cfg.ObsPrivateCfg = obs_cfg.ObsPrivateCfg()

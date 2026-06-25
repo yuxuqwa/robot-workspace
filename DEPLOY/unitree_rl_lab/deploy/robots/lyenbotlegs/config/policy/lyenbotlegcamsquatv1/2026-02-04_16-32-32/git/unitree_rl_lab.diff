@@ -1,0 +1,67 @@
+--- git status ---
+On branch GAIT
+Your branch is ahead of 'origin/GAIT' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   scripts/rslmodule_rl/play.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/squat/mdp/rewards.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/squat/robots/lyenbot_leg/squat_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	motion_data
+	source/unitree_rl_lab/unitree_rl_lab/tasks/lyenbot_left.py
+	source/unitree_rl_lab/unitree_rl_lab/tasks/lyenbot_right.py
+	usd/
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/scripts/rslmodule_rl/play.py b/scripts/rslmodule_rl/play.py
+index 5a8c6d7..ad1651b 100644
+--- a/scripts/rslmodule_rl/play.py
++++ b/scripts/rslmodule_rl/play.py
+@@ -40,6 +40,7 @@ if args_cli.video:
+ 
+ 
+ args_cli.task="g123dof-cam-unitree"
++args_cli.num_envs=1
+ # launch omniverse app
+ app_launcher = AppLauncher(args_cli)
+ simulation_app = app_launcher.app
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/mdp/rewards.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/mdp/rewards.py
+index 5882c81..cef84e0 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/mdp/rewards.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/mdp/rewards.py
+@@ -39,8 +39,8 @@ def track_squat_error(
+     pos_error = command.command_pos - asset.data.joint_pos[:, asset_cfg.joint_ids]
+ 
+     pos_error = torch.abs(pos_error / std)
+-    error = torch.zeros_like(pos_error)
+-    error[command.is_finished_flags] = pos_error[command.is_finished_flags] * finished_weight
++    # error = torch.zeros_like(pos_error)
++    # error[command.is_finished_flags] = pos_error[command.is_finished_flags] * finished_weight
+     pos_error[command.is_finished_flags] *= finished_weight
+     return  torch.sum(torch.square(pos_error), dim = -1) * penalty_weight
+ 
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/robots/lyenbot_leg/squat_env_cfg.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/robots/lyenbot_leg/squat_env_cfg.py
+index 396f6fb..d9716a7 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/robots/lyenbot_leg/squat_env_cfg.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/squat/robots/lyenbot_leg/squat_env_cfg.py
+@@ -269,9 +269,9 @@ class RewardsCfg:
+     )
+     penalty_squat_pos = RewTerm(
+         func=rewards.track_squat_error,
+-        weight=- 2e-3,
++        weight=- 0.37, #- 2e-3,
+         params={"command_name": "squat_command",
+-                "finished_weight": 1,
++                "finished_weight": 5,
+                 "finished_max_weight": 2,
+                 "penalty_weight": 1,
+                 "penalty_max_weight": 3,

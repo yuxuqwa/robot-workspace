@@ -1,0 +1,2 @@
+/usr/bin/ar qc liblyenbot_sdk_idl.a CMakeFiles/lyenbot_sdk_idl.dir/dds_gen/lyenbot_lowlevel.cpp.o
+/usr/bin/ranlib liblyenbot_sdk_idl.a

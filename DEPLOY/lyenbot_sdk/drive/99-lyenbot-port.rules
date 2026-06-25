@@ -1,0 +1,8 @@
+# lyenbot port V0.0.1
+
+# 绑定蓝牙手柄端口号
+SUBSYSTEM=="input", KERNEL=="js[0-9]*", ENV{ID_BUS}=="bluetooth", SYMLINK+="input/js_xbox", MODE="0666"
+
+# 绑定IMU串口号
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="tty_IMU", MODE="0666", GROUP="dialout"
+

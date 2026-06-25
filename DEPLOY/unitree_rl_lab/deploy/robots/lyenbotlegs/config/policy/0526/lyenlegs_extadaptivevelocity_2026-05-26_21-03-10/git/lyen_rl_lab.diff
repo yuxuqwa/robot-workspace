@@ -1,0 +1,82 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/mdp/observations.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/mdp/observations.py b/source/tasks/locomotion/mdp/observations.py
+index 2368518..d6732f2 100644
+--- a/source/tasks/locomotion/mdp/observations.py
++++ b/source/tasks/locomotion/mdp/observations.py
+@@ -16,7 +16,8 @@ from isaaclab.assets import Articulation
+ from isaaclab.sensors import ContactSensor
+ from isaaclab.utils import math as math_utils
+ 
+-def gait_phase(env: ManagerBasedRLEnv, period: float) -> torch.Tensor:
++
++def gait_phase(env: ManagerBasedRLEnv, period: float, command_name: str = "base_velocity") -> torch.Tensor:
+     if not hasattr(env, "episode_length_buf"):
+         env.episode_length_buf = torch.zeros(env.num_envs, device=env.device, dtype=torch.long)
+ 
+@@ -25,6 +26,12 @@ def gait_phase(env: ManagerBasedRLEnv, period: float) -> torch.Tensor:
+     phase = torch.zeros(env.num_envs, 2, device=env.device)
+     phase[:, 0] = torch.sin(global_phase * torch.pi * 2.0)
+     phase[:, 1] = torch.cos(global_phase * torch.pi * 2.0)
++
++    # Zero out phase when standing to prevent oscillation
++    cmd = env.command_manager.get_term(command_name)
++    standing_mask = cmd.is_standing_env.float()
++    phase = phase * (1.0 - standing_mask).unsqueeze(-1)
++
+     return phase
+ 
+ 
+diff --git a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+index 3ddba44..ae0fb4b 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+@@ -70,7 +70,7 @@ class RewardsCfg:
+ 
+     joint_deviation_stand = RewTerm(
+         func=mdp.stand_still,
+-        weight=-0.5,
++        weight=-0.25,
+         params={"asset_cfg": SceneEntityCfg("robot")},
+     )
+     joint_vel_stand = RewTerm(
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index a8cf71b..9f58cf1 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -94,13 +94,16 @@ class ExtAdaptiveEnvCfg(ExtEnvCfg):
+                  params={
+                     "std": 0.03,
+                     "tanh_mult": 4.0,
+-                    "std_max": 0.1,
+-                    "tanh_mult_min": 2.0,
++                    "std_max": 0.08, # 0.6,
++                    "tanh_mult_min": 3.0, # 2.0,
+                     "target_height": 0.065,
+                     "command_name": "base_velocity",
+                     "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
+                 },
+             )
++        self.rewards.joint_deviation_waists.weight = -1.0
++        self.rewards.joint_pitch_sign.weight = 0.2
++        self.curriculum.ang_vel_cmd_levels = None
+ 
+ 
+ @configclass

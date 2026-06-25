@@ -1,0 +1,76 @@
+joint_ids_map: [0, 6, 12, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11]
+step_dt: 0.02
+
+# stiffness: [40.2, 99.1, 40.2, 99.1, 14.3, 14.3, 40.2, 99.1, 40.2, 99.1, 14.3, 14.3,
+#  40.2]
+# damping: [2.56, 6.31, 2.56, 6.31, 0.907, 0.907, 2.56, 6.31, 2.56, 6.31, 0.907, 0.907,
+#  2.56]
+
+stiffness: [
+      125.0, 90.0, 50.0, 125.0, 5.75, 5.75,
+      125.0, 90.0, 50.0, 125.0, 5.75, 5.75,
+      90.0,
+    ]
+
+damping: [
+      6.0, 4.0, 2.0, 6.0, 2.65, 2.65,
+      6.0, 4.0, 2.0, 6.0, 2.65, 2.65,
+      4.0,
+    ]
+
+
+default_joint_pos: [-0.1, -0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.3, -0.2, -0.2, 0.0,
+  0.0]
+commands:
+  squat_command:
+    ranges:
+      # squat_phase: [-1.47, 0.86]
+      # full_times: [1.6, 6.5]
+      squat_phase: [-0.5, 0.86]
+      full_times: [6.5, 6.5]
+    cpos: 1.24
+    rad: 1.24
+    update_command: RT + Y.on_pressed
+    update_time: RT + X.on_pressed
+    left_knee_id: 7
+    right_knee_id: 8
+actions:
+  JointPositionAction:
+    clip: null
+    joint_names: [.*]
+    scale: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25,
+      0.25]
+    offset: [-0.1, -0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.3, -0.2, -0.2, 0.0, 0.0]
+    joint_ids: null
+observations:
+  base_ang_vel:
+    params: {}
+    clip: null
+    scale: [0.2, 0.2, 0.2]
+    history_length: 7
+  projected_gravity:
+    params: {}
+    clip: null
+    scale: [1.0, 1.0, 1.0]
+    history_length: 7
+  squat_commands:
+    params: {command_name: squat_command}
+    clip: null
+    scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    history_length: 7
+  joint_pos_rel:
+    params: {}
+    clip: null
+    scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    history_length: 7
+  joint_vel_rel:
+    params: {}
+    clip: null
+    scale: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05,
+      0.05]
+    history_length: 7
+  last_action:
+    params: {}
+    clip: null
+    scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    history_length: 7

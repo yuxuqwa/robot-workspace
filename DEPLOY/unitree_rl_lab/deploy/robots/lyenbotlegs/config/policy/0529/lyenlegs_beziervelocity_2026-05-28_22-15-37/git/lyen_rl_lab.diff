@@ -1,0 +1,80 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/mdp/rewards_ext.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	scripts/rsl_rl/play_vae.py
+	scripts/rsl_rl/train_vae.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/mdp/rewards_ext.py b/source/tasks/locomotion/mdp/rewards_ext.py
+index 8a8bd6c..1604201 100644
+--- a/source/tasks/locomotion/mdp/rewards_ext.py
++++ b/source/tasks/locomotion/mdp/rewards_ext.py
+@@ -30,20 +30,22 @@ def reward_foot_orientation_mixed(
+ 
+     return torch.mean(reward, dim=-1)
+ 
++
+ def reward_pitch_zero(
+     env: ManagerBasedRLEnv,
+     asset_cfg: SceneEntityCfg,
++    command_name: str = "base_velocity",
+ ):
+     asset: Articulation = env.scene[asset_cfg.name]
+     # compute out of limits constraints
+     angle = asset.data.joint_pos[:, asset_cfg.joint_ids] - asset.data.default_joint_pos[:, asset_cfg.joint_ids]
+     error = torch.sum(angle, dim=1)
+ 
+-    # if command_name is not None:
+-    #     cmd = env.command_manager.get_term(command_name)
+-    #     error[cmd.is_standing_env] = 0
++    cmd = env.command_manager.get_term(command_name)
++    error[cmd.is_standing_env] = 0
+     return torch.exp(-torch.square(error))
+ 
++
+ class KneeSign(ManagerTermBase):
+     """Reward/penalize based on consistency between knee flexion and gait phase.
+ 
+@@ -611,14 +613,13 @@ def stand_joint_zero_l2(
+     pos_error = (asset.data.joint_pos[:, asset_cfg.joint_ids] - asset.data.default_joint_pos[:, asset_cfg.joint_ids])
+ 
+     contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+-    swing = contact_sensor.data.net_forces_w_history[:, :, sensor_cfg.body_ids, :].norm(dim=-1).max(dim=1)[0] > 1.0
++    swing = contact_sensor.data.net_forces_w_history[:, :, sensor_cfg.body_ids, :].norm(dim=-1).max(dim=1)[0] < 1.0
+     pos_error[swing] = 0
+ 
+-    cmd = env.command_manager.get_term(command_name)
+-    pos_error[cmd.is_standing_env] = 0
+     penalty_error = torch.sum(torch.square(pos_error), dim = -1)
+     return penalty_error
+ 
++
+ def stand_orientation_l2(env: ManagerBasedRLEnv,
+     command_name: str = "base_velocity",
+     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index ae1b2d0..f945fd5 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -125,7 +125,7 @@ class BezierEnvCfg(RobotEnvCfg):
+         super().__post_init__()
+         self.rewards.feet_clearance = RewTerm(
+                 func=mdp.foot_clearance_bezier,
+-                weight=0.65,
++                weight=0.45,
+                 params={
+                     "std": 0.03,
+                     # "tanh_mult": 2.0,

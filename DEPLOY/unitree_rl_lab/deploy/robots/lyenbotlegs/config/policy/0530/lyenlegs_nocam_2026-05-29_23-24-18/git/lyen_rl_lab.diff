@@ -1,0 +1,71 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	scripts/rsl_rl/play_vae.py
+	scripts/rsl_rl/train_vae.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+index f10cd03..ee8437f 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+@@ -230,16 +230,16 @@ class RewardsCfg:
+     )
+ 
+     # -- CAM (centroidal angular momentum)
+-    cam_tracking = RewTerm(
+-        func=mdp.armCamTrackingReward,
+-        weight=0.25,
+-        params={"command_name": "base_velocity", "sigma": 0.25, "scale": 1.0, "asset_cfg": SceneEntityCfg("robot")},
+-    )
+-    cam_damping = RewTerm(
+-        func=mdp.ArmCamDampingReward,
+-        weight=6.0e-06,
+-        params={"asset_cfg": SceneEntityCfg("robot"), "warmup_time": 0.3, "sensitivity": 1.0},
+-    )
++    # cam_tracking = RewTerm(
++    #     func=mdp.armCamTrackingReward,
++    #     weight=0.25,
++    #     params={"command_name": "base_velocity", "sigma": 0.25, "scale": 1.0, "asset_cfg": SceneEntityCfg("robot")},
++    # )
++    # cam_damping = RewTerm(
++    #     func=mdp.ArmCamDampingReward,
++    #     weight=6.0e-06,
++    #     params={"asset_cfg": SceneEntityCfg("robot"), "warmup_time": 0.3, "sensitivity": 1.0},
++    # )
+ 
+     # -- other
+     undesired_contacts = RewTerm(
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index f80155a..c0e62b2 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -51,8 +51,14 @@ class RobotEnvCfg(ManagerBasedRLEnvCfg):
+             if self.scene.terrain.terrain_generator is not None:
+                 self.scene.terrain.terrain_generator.curriculum = False
+ 
+-        ##
++        import math
++        self.rewards.track_lin_vel_xy.weight = 4
++        self.rewards.track_ang_vel_z.params["std"] = math.sqrt(0.15)
++        self.rewards.track_ang_vel_z.weight = 4
++        self.rewards.track_ang_vel_z.params["std"] = math.sqrt(0.2)
++        self.rewards.action_rate.weight = -0.15
+         self.curriculum.action_rate_levels.params["max_weight"] = self.rewards.action_rate.weight
++        self.curriculum.action_rate_levels.params["min_weight"] = -0.25
+ 
+ 
+ @configclass

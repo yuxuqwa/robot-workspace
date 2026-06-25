@@ -1,0 +1,323 @@
+--- git status ---
+On branch work_step
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+ 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py
+index 216d669..206860d 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/cam_env_cfg.py
+@@ -64,9 +64,10 @@ class RobotEnvCfg(ManagerBasedRLEnvCfg):
+ class CAMEnvCfg(RobotEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
++
+         self.rewards.feet_clearance = RewTerm(
+                 func=mdp.foot_clearance_ext,
+-                 weight=1,
++                 weight=1.3, # 1,
+                  params={
+                     "std": 0.03,
+                     "tanh_mult": 2.8,
+@@ -77,27 +78,66 @@ class CAMEnvCfg(RobotEnvCfg):
+                 },
+             )
+ 
+-        self.rewards.cam_damping.weight = 2.0e-05
+-        self.rewards.cam_tracking.weight = 0.75
++        # 简化版：基于轨道角动量 L = r × p
++        self.rewards.torso_angular_momentum = RewTerm(
++            func=mdp.torso_angular_momentum_compensate_leg,
++            weight=1.2, #  0.5,  # 适中权重
++            params={
++                "std": 0.6,  # std 会被平方，实际除数为 1.0，避免过度敏感
++                "torso_cfg": SceneEntityCfg("robot", body_names=["torso"]),
++                "left_leg_cfg": SceneEntityCfg("robot", body_names=[
++                    "left_hip_yaw_link", "left_knee_pitch_link", "left_ankle_pitch_link"
++                ]),
++                "right_leg_cfg": SceneEntityCfg("robot", body_names=[
++                    "right_hip_yaw_link", "right_knee_pitch_link", "right_ankle_pitch_link"
++                ]),
++            },
++        )
++
++        # 惩罚支撑足绕z轴的滑动角速度 —— 直接防扭脚
++        self.rewards.foot_slide_ang = RewTerm(
++            func=mdp.reward_foot_slide_ang,
++            weight=0.6,
++            params={
++                "std": 0.15,
++                "command_name": "base_velocity",
++                "penalty_scale": 0.25,
++                "sensor_cfg": SceneEntityCfg("contact_forces", body_names=[".*ankle_roll.*"]),
++                "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),
++            },
++        )
++
++        self.rewards.track_lin_vel_xy.params["std"] = 0.45
++        self.rewards.track_ang_vel_z.params["std"] = 0.5
++
++        self.rewards.cam_damping.weight = 0.0001  # 从 2.0e-05 增加到 0.0003（适中增加）
++        self.rewards.cam_tracking.weight = 1.5
+ 
+         self.rewards.feet_too_near.weight = 0.40
+         self.rewards.knee_too_near.weight = 0.28
+-        self.rewards.base_angular_velocity.weight=-0.5
++        self.rewards.base_angular_velocity.weight= -0.8 # -0.5
+         self.rewards.joint_deviation_roll.weight=-1.5
++        self.rewards.joint_deviation_roll.params["std"] = 0.35
+ 
+         self.rewards.feet_slide.weight=-0.5
+ 
+-        self.rewards.joint_deviation_ar.weight = -1.2
+-        self.rewards.joint_deviation_ar.params["std"] = 0.25
+-        self.rewards.joint_deviation_ap.weight = -0.75
+-        self.rewards.joint_deviation_ap.params["std"] = 0.3
++        # self.rewards.joint_deviation_ar.weight = -1.2
++        # self.rewards.joint_deviation_ar.params["std"] = 0.2 # 0.25
++        # self.rewards.joint_deviation_ap.weight = -0.75
++        # self.rewards.joint_deviation_ap.params["std"] = 0.3
+ 
+-        self.rewards.joint_acc.weight = -3.5e-7
++        self.rewards.joint_acc.weight = -5e-7  # -3.5e-7
+         # self.rewards.feet_orientation.weight = 1.5
+ 
+-        self.rewards.joint_deviation_waists.weight = -0.5
+-        self.rewards.action_rate.weight = -0.15
+-        self.curriculum.action_rate_levels.params["max_weight"] = -0.15
++        self.rewards.joint_deviation_waists.weight = -0.8 # -0.5
++        self.rewards.joint_deviation_waists.params["std"] = 0.3
++
++        self.rewards.action_rate.weight = -0.15 # -0.15
++        self.curriculum.action_rate_levels.params["max_weight"] = -0.15 # -0.15
++
++        self.rewards.feet_forces.weight = -0.035
++
++
+ 
+ @configclass
+ class CAMAdaptiveEnvCfg(CAMEnvCfg):
+diff --git a/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py b/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+index ed84112..47e2dca 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/mdps_cfg.py
+@@ -16,10 +16,12 @@ class CommandsCfg:
+         heading_command=False,
+         debug_vis=False,
+         ranges=mdp.UniformLevelVelocityCommandCfg.Ranges(
+-            lin_vel_x=(-0.2, 0.2), lin_vel_y=(-0.1, 0.1), ang_vel_z=(-0.1, 0.1)
++            # lin_vel_x=(-0.2, 0.2), lin_vel_y=(-0.1, 0.1), ang_vel_z=(-0.1, 0.1)
++            lin_vel_x=(-0.6, 0.6), lin_vel_y=(-0.6, 0.6), ang_vel_z=(-0.3, 0.3)
+         ),
+         limit_ranges=mdp.UniformLevelVelocityCommandCfg.Ranges(
+-            lin_vel_x=(-0.75, 0.75), lin_vel_y=(-0.4, 0.4), ang_vel_z=(-0.4, 0.4)
++            #  lin_vel_x=(-0.75, 0.75), lin_vel_y=(-0.4, 0.4), ang_vel_z=(-0.4, 0.4)
++            lin_vel_x=(-1.5, 1.5), lin_vel_y=(-0.8, 0.8), ang_vel_z=(-0.8, 0.8)
+         ),
+         gait_period=common.GAIT_PERIOD,
+         gait_offset=common.GAIT_OFFSET,
+@@ -64,7 +66,7 @@ class CurriculumCfg:
+             "max_weight": -0.05,
+             "min_weight": -0.3,
+             "step": 0.00003,
+-            "up_threshold": 0.8,
+-            "down_threshold": 0.65,
++            "up_threshold": 0.75,
++            "down_threshold": 0.45,
+         },
+     )
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index 8d88d45..a4ba40e 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -59,8 +59,8 @@ class RobotEnvCfg(ManagerBasedRLEnvCfg):
+         self.rewards.knee_stand = None
+         self.rewards.feet_pos_sign = None
+         self.rewards.feet_height_sign = None
+-        self.rewards.cam_damping = None
+-        self.rewards.cam_tracking = None
++        # self.rewards.cam_damping = None
++        # self.rewards.cam_tracking = None
+ 
+ @configclass
+ class RobotPlayEnvCfg(RobotEnvCfg):
+@@ -71,6 +71,56 @@ class RobotPlayEnvCfg(RobotEnvCfg):
+         self.scene.terrain.terrain_generator.num_cols = 10
+         self.commands.base_velocity.ranges = self.commands.base_velocity.limit_ranges
+ 
++
++@configclass
++class ExtCAMEnvCfg(RobotEnvCfg):
++    def __post_init__(self):
++        super().__post_init__()
++        self.rewards.feet_clearance = RewTerm(
++                func=mdp.foot_clearance_ext_vel_adaptive,
++                 weight=1,
++                 params={
++                    "std": 0.03,
++                    "tanh_mult": 2.8, # 3.2, # 3.5, # 4.0,
++                    "std_max": 0.05,
++                    "tanh_mult_min": 2,
++                    "target_height": 0.055, # 0.06, # 0.075,
++                    "command_name": "base_velocity",
++                    # "gate_base": 0.25, # 0.3,
++                    "gate_base": 0.1, # 0.3,
++                    "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
++                },
++            )
++
++        self.rewards.track_lin_vel_xy.weight *= 1.5
++        self.rewards.track_ang_vel_z.weight *= 1.5
++
++        self.rewards.cam_damping.weight *= 3.3
++        self.rewards.cam_tracking.weight *=  5
++
++        self.rewards.feet_too_near.weight = 0.40
++        self.rewards.knee_too_near.weight = 0.28
++        self.rewards.base_angular_velocity.weight=-0.5
++        self.rewards.joint_deviation_roll.weight=-1.5
++
++        self.rewards.feet_slide.weight=-0.5
++
++        self.rewards.joint_deviation_ar.weight = -1.2
++        self.rewards.joint_deviation_ar.params["std"] = 0.25
++        self.rewards.joint_deviation_ap.weight = -0.75
++        self.rewards.joint_deviation_ap.params["std"] = 0.3
++
++        self.rewards.joint_acc.weight = -3.5e-7
++        # self.rewards.feet_orientation.weight = 1.5
++
++        self.rewards.joint_deviation_waists.weight = -0.5
++
++        self.rewards.action_rate.weight = -0.15
++        self.curriculum.action_rate_levels.params["max_weight"] = -0.15
++
++
++
++
+ @configclass
+ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+     def __post_init__(self):
+@@ -82,15 +132,15 @@ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+ 
+         self.rewards.feet_clearance = RewTerm(
+                 func=mdp.foot_clearance_ext_vel_adaptive,
+-                 weight=1.2, # 1,
++                 weight=1,
+                  params={
+                     "std": 0.03,
+-                    "tanh_mult": 3.2, # 3.5, # 4.0,
++                    "tanh_mult": 2.8, # 3.2, # 3.5, # 4.0,
+                     "std_max": 0.05,
+                     "tanh_mult_min": 2,
+                     "target_height": 0.055, # 0.06, # 0.075,
+                     "command_name": "base_velocity",
+-                    "gate_base": 0.3,
++                    "gate_base": 0.25, # 0.3,
+                     "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
+                 },
+             )
+@@ -102,9 +152,9 @@ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+ 
+         self.rewards.torso_angular_momentum = RewTerm(
+             func=mdp.torso_angular_momentum_compensate_leg,
+-            weight=0.5,
++            weight=0.5,  # 1, #
+             params={
+-                "std": 1.0,
++                "std": 0.8, # 1.0,
+                 "torso_cfg": SceneEntityCfg("robot", body_names=["torso"]),
+                 "left_leg_cfg": SceneEntityCfg("robot", body_names=[
+                     "left_hip_yaw_link", "left_knee_pitch_link", "left_ankle_pitch_link"
+@@ -115,6 +165,29 @@ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+             },
+         )
+ 
++        # 惩罚脚落地时的垂直向下速度 —— 直接减少冲击
++        self.rewards.foot_landing_vel_z = RewTerm(
++            func=mdp.foot_landing_vel_z,
++            weight=-1,
++            params={
++                "std": 0.15,
++                "sensor_cfg": SceneEntityCfg("contact_forces", body_names=["left_ankle_roll_link", "right_ankle_roll_link"]),
++                "asset_cfg": SceneEntityCfg("robot", body_names=["left_ankle_roll_link", "right_ankle_roll_link"]),
++            },
++        )
++
++        # 惩罚支撑足绕z轴的滑动角速度 —— 直接防扭脚
++        self.rewards.foot_slide_ang = RewTerm(
++            func=mdp.reward_foot_slide_ang,
++            weight=0.6,
++            params={
++                "std": 0.15,
++                "command_name": "base_velocity",
++                "penalty_scale": 0.25,
++                "sensor_cfg": SceneEntityCfg("contact_forces", body_names=[".*ankle_roll.*"]),
++                "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),
++            },
++        )
+ 
+         self.rewards.feet_too_near.weight = 0.40
+         self.rewards.knee_too_near.weight = 0.28
+@@ -173,11 +246,44 @@ class ExtAdaptiveEnvCfg(RobotEnvCfg):
+                 "max_weight": -0.15,
+                 "min_weight": -0.25,
+                 "step": 0.00005,
+-                "up_threshold": 0.8,
+-                "down_threshold": 0.65,
++                "up_threshold": 0.7,
++                "down_threshold": 0.55,
+             },
+         )
+ 
++        # ===== 新增：增强角动量补偿，减少脚踝扭动 =====
++        # 恢复腰部刚度和阻尼，让躯干能快速响应补偿动作
++        self.scene.robot.actuators["N80"].stiffness["waist_yaw_joint"] = 80
++        self.scene.robot.actuators["N80"].damping[".*waist_yaw_joint"] = 8
++
++        # 增强角动量补偿权重和敏感度
++        self.rewards.torso_angular_momentum.weight = 0.65
++        self.rewards.torso_angular_momentum.params["std"] = 0.3
++
++        # 降低 action_rate 惩罚，减少策略震荡
++        self.rewards.action_rate.weight = -0.10
++        self.curriculum.action_rate_levels.params["max_weight"] = -0.10
++        self.curriculum.action_rate_levels.params["down_threshold"] = 0.45
++
++        # 加强姿态约束
++        self.rewards.flat_orientation_l2.weight = -55
++        self.curriculum.flat_orientation_levels.params["max_weight"] = -55
++        self.rewards.base_angular_velocity.weight = -0.6
++
++        # 加强 hip_yaw 约束
++        self.rewards.joint_deviation_yaw.weight = -2.2
++        self.rewards.joint_deviation_yaw.params["std"] = 0.25
++        self.curriculum.joint_deviation_yaw_levels.params["max_weight"] = -2.2
++
++        # 加强 ankle_roll 约束
++        self.rewards.joint_deviation_ar.weight = -1.2
++        self.rewards.joint_deviation_ar.params["std"] = 0.4
++
++        self.rewards.foot_landing_vel_z.weight = -5.0
++        # 增加脚部滑动惩罚
++        self.rewards.feet_slide.weight = -0.6
++
++
+ @configclass
+ class ExtPrivacyEnvCfg(RobotEnvCfg):
+     observations: obs_cfg.ObsPrivateCfg = obs_cfg.ObsPrivateCfg()

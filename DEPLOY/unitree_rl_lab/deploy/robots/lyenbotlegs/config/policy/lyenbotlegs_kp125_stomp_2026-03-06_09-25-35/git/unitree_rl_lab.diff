@@ -1,0 +1,62 @@
+--- git status ---
+On branch v20260204
+Your branch is ahead of 'origin/v20260204' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/mdp/rewards.py
+	modified:   source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/robots/lyenbot_legs/stomp_kp125_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	motion_data
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/mdp/rewards.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/mdp/rewards.py
+index f9bf283..9e4f7b3 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/mdp/rewards.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/mdp/rewards.py
+@@ -343,3 +343,10 @@ def reward_euler(env: ManagerBasedRLEnv,
+ 
+     # Combine the two mismatch values into a single reward (average of both components)
+     return (euler_mismatch0 + euler_mismatch1) / 2.
++
++
++def penalty_orientation(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")):
++    asset: Articulation = env.scene[asset_cfg.name]
++    gw = torch.repeat_interleave(asset.data.GRAVITY_VEC_W.unsqueeze(1), repeats=len(asset_cfg.body_ids), dim=1)
++    body_gravity_b = math_utils.quat_apply_inverse(asset.data.body_quat_w[:, asset_cfg.body_ids], gw)
++    return torch.sum(torch.sum(torch.square(body_gravity_b[:, :, :2]), dim=-1), dim=-1)
+diff --git a/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/robots/lyenbot_legs/stomp_kp125_env_cfg.py b/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/robots/lyenbot_legs/stomp_kp125_env_cfg.py
+index 081e5ad..2551a5f 100644
+--- a/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/robots/lyenbot_legs/stomp_kp125_env_cfg.py
++++ b/source/unitree_rl_lab/unitree_rl_lab/tasks/loco_stomp/robots/lyenbot_legs/stomp_kp125_env_cfg.py
+@@ -493,9 +493,19 @@ class RewardsCfg:
+                 preserve_order=True),
+         },
+     )
+-    reward_euler = RewTerm(
+-        func=rewards.reward_euler,
+-        weight=0.35,
++    # reward_euler = RewTerm(
++    #     func=rewards.reward_euler,
++    #     weight=0.35,
++    #     params={
++    #         "asset_cfg": SceneEntityCfg(
++    #             "robot",
++    #             body_names=["left_ankle_roll_link", "right_ankle_roll_link"],
++    #             preserve_order=True),
++    #     },
++    # )
++    penalty_feet_orientation = RewTerm(
++        func=rewards.penalty_orientation,
++        weight=-3.0,
+         params={
+             "asset_cfg": SceneEntityCfg(
+                 "robot",

@@ -1,0 +1,90 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/mdp/rewards_ext.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/mdp/rewards_ext.py b/source/tasks/locomotion/mdp/rewards_ext.py
+index c84cfec..1e7a970 100644
+--- a/source/tasks/locomotion/mdp/rewards_ext.py
++++ b/source/tasks/locomotion/mdp/rewards_ext.py
+@@ -286,7 +286,7 @@ def foot_clearance_ext_vel_adaptive(
+ 
+     # ---- 0. Velocity-adaptive parameters ----
+     cmd_term = env.command_manager.get_term(command_name)
+-    vel_ratio = cmd_term.vel_ratio
++    vel_ratio = cmd_term.vel_ratio[:, None]
+     # vel_ratio = 0 at low speed (both lin and ang), 1 at high speed
+ 
+     # std: low speed → std_max (tolerant), high speed → std (strict)
+diff --git a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+index b77924b..435620a 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+@@ -83,7 +83,7 @@ class RewardsCfg:
+     # -- gait
+     joint_pitch_sign = RewTerm(
+         func=mdp.HipSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_hip_pitch_joint"]),
+@@ -105,7 +105,7 @@ class RewardsCfg:
+     )
+     feet_pos_sign = RewTerm(
+         func=mdp.FeetPosSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),
+@@ -113,7 +113,7 @@ class RewardsCfg:
+     )
+     feet_height_sign = RewTerm(
+         func=mdp.FeetHeightSign,
+-        weight=0.3,
++        weight=0.15,
+         params={
+             "command_name": "base_velocity",
+             "asset_cfg": SceneEntityCfg("robot", body_names=[".*ankle_roll.*"]),
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index 6b7fc34..78cfde8 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -68,11 +68,13 @@ class ExtEnvCfg(RobotEnvCfg):
+     def __post_init__(self):
+         super().__post_init__()
+         self.rewards.feet_clearance = RewTerm(
+-                func=mdp.foot_clearance_ext,
++                func=mdp.foot_clearance_ext_vel_adaptive,
+                 weight=0.65,
+                 params={
+                     "std": 0.03,
+                     "tanh_mult": 4.0,
++                    "std_max": 0.6,
++                    "tanh_mult_min": 2.0,
+                     "target_height": 0.065,
+                     "command_name": "base_velocity",
+                     "asset_cfg": SceneEntityCfg("robot", body_names=["left_foot_contact_point", "right_foot_contact_point"]),
+@@ -84,7 +86,6 @@ class ExtEnvCfg(RobotEnvCfg):
+         self.rewards.base_angular_velocity.weight *= 1.5
+         self.rewards.joint_deviation_waists.weight *= 1.5
+ 
+-
+ @configclass
+ class BezierEnvCfg(RobotEnvCfg):
+     def __post_init__(self):

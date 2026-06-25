@@ -1,0 +1,89 @@
+--- git status ---
+On branch work_step
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+	modified:   source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	assets/
+	source/tasks/locomotion/robots/lyenlegs/velocity_acc_cfg.py
+	source/tasks/locomotion/robots/lyenlegs/velocity_pbrs_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+index 206ace4..ab92f9e 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/rewards_cfg.py
+@@ -105,13 +105,13 @@ class RewardsCfg:
+     )
+ 
+     # -- robot
+-    flat_orientation_l2 = RewTerm(func=mdp.flat_orientation_l2, weight=-5.0 * 2)
++    flat_orientation_l2 = RewTerm(func=mdp.flat_orientation_l2, weight=-40)
+     # orientation_stand = RewTerm(
+     #     func=mdp.stand_orientation_l2,
+     #     weight=-20,
+     #     params={"asset_cfg": SceneEntityCfg("robot")},
+     # )
+-    base_height = RewTerm(func=mdp.base_height_l2, weight=-40, params={"target_height": 0.86})
++    base_height = RewTerm(func=mdp.base_height_l2, weight=-55, params={"target_height": 0.86})
+ 
+     # -- feet
+     gait = RewTerm(
+@@ -182,15 +182,15 @@ class RewardsCfg:
+     )
+     feet_too_near = RewTerm(
+         func=mdp.body_too_near,
+-        weight=0.28,
++        weight=0.55,
+         params={
+             "asset_cfg":
+             SceneEntityCfg("robot", body_names=[
+                 "left_ankle_roll_link",
+                 "right_ankle_roll_link"],
+                 preserve_order=True),
+-            "target_width": 0.245,
+-            "std": 0.10
++            "target_width": 0.232,
++            "std": 0.08
+         },
+     )
+     feet_forces = RewTerm(
+@@ -206,15 +206,15 @@ class RewardsCfg:
+     )
+     knee_too_near = RewTerm(
+         func=mdp.body_too_near,
+-        weight=0.15,
++        weight=0.35,
+         params={
+             "asset_cfg":
+             SceneEntityCfg("robot", body_names=[
+                 "left_knee_pitch_link",
+                 "right_knee_pitch_link"],
+                 preserve_order=True),
+-            "target_width": 0.245,
+-            "std": 0.10
++            "target_width": 0.232,
++            "std": 0.08
+         },
+     )
+     knee_stand = RewTerm(
+diff --git a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+index 1e008bd..9ec2a76 100644
+--- a/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
++++ b/source/tasks/locomotion/robots/lyenlegs/velocity_env_cfg.py
+@@ -50,6 +50,8 @@ class RobotEnvCfg(ManagerBasedRLEnvCfg):
+             if self.scene.terrain.terrain_generator is not None:
+                 self.scene.terrain.terrain_generator.curriculum = False
+ 
++        self.curriculum.action_rate_levels.params["max_weight"] = self.rewards.action_rate.weight
++
+         self.rewards.joint_pitch_zero = None
+         self.rewards.joint_hip_sign = None
+         self.rewards.joint_knee_sign = None
